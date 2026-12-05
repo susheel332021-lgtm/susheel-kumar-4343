@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Photo Studio — Resize, Compress & Crop</title>
+  <style>
+    :root {
+      --bg-app: #1e2229;
+      --bg-panel: #262b34;
+      --bg-card: #2f3540;
+      --bg-input: #1a1e24;
+      --border: #3c4352;
+      --text-main: #eef1f6;
+      --text-muted: #9aa4b5;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Top Software Title / Action Bar */
+    .topbar {
+      height: 52px;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #39404d;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    button.success {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #0b160e;
+      font-weight: 600;
+    }
+
+    button.success:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    /* Main Software Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 0;
+    }
+
+    /* Left Controls Sidebar */
+    .sidebar {
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tool-section {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row.between {
+      justify-content: space-between;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    input[type="number"],
+    select {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .percent-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 82px;
+    }
+
+    .percent-box input {
+      text-align: right;
+      padding: 5px 6px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      gap: 6px;
+    }
+
+    .dim-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dim-field span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .link-btn.active {
+      background-color: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    .crop-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .crop-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Size Comparison Summary Card */
+    .size-card {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .size-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .size-stat strong {
+      font-size: 13.5px;
+    }
+
+    .savings-pill {
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    /* Preview & Comparison Area */
+    .canvas-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .view-tabs button.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .dropzone {
+      flex: 1;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      background-color: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background-color: rgba(59, 130, 246, 0.08);
+    }
+
+    .dropzone p {
+      color: var(--text-muted);
+      font-size: 13px;
+      max-width: 360px;
+    }
+
+    .preview-stage {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-stage.active {
+      display: flex;
+    }
+
+    /* Side-by-Side Mode */
+    .side-by-side {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pane {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 8px 12px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .pane-meta {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 11.5px;
+    }
+
+    .pane-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+      background-image:
+        linear-gradient(45deg, #222730 25%, transparent 25%),
+        linear-gradient(-45deg, #222730 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #222730 75%),
+        linear-gradient(-45deg, transparent 75%, #222730 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+
+    .pane-body img,
+    .pane-body canvas {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Crop Overlay on Original Image */
+    .crop-wrapper {
+      position: relative;
+      display: inline-flex;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid #38bdf8;
+      background-color: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+      cursor: crosshair;
+      display: none;
+    }
+
+    .crop-box.active {
+      display: block;
+    }
+
+    /* Interactive Before/After Comparison Slider Mode */
+    .compare-container {
+      flex: 1;
+      min-height: 0;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        linear-gradient(45deg, #222730 25%, transparent 25%),
+        linear-gradient(-45deg, #222730 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #222730 75%),
+        linear-gradient(-45deg, transparent 75%, #222730 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+
+    .compare-container.active {
+      display: flex;
+    }
+
+    .compare-stage {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compare-stage img {
+      max-width: 100%;
+      max-height: calc(100vh - 150px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .compare-after-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 50%;
+      overflow: hidden;
+      border-right: 2px solid #fff;
+    }
+
+    .compare-after-wrap img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: none;
+      height: 100%;
+    }
+
+    .compare-tag {
+      position: absolute;
+      top: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .tag-before { right: 10px; }
+    .tag-after { left: 10px; }
+
+    .compare-range {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(420px, 85%);
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Software Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span>🖼️ Offline Photo Studio</span>
+      <span class="brand-badge">100% OFFLINE</span>
+    </div>
+    <div class="topbar-actions">
+      <input type="file" id="fileInput" class="hidden-input" accept="image/*" />
+      <button id="openBtn" class="primary">📂 Photo Open Karein</button>
+      <button id="resetAllBtn" disabled>↺ Reset</button>
+      <button id="downloadBtn" class="success" disabled>⬇ Save / Download</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Controls Panel -->
+    <aside class="sidebar">
+      <!-- Compression (%) -->
+      <div class="tool-section">
+        <div class="section-title">
+          <span>Compression Quality</span>
+        </div>
+        <div class="row between">
+          <label for="qualitySlider">Percentage (1–100%)</label>
+          <div class="percent-box">
+            <input type="number" id="qualityInput" min="1" max="100" value="80" disabled />
+            <span>%</span>
+          </div>
+        </div>
+        <input type="range" id="qualitySlider" min="1" max="100" value="80" disabled />
+        <div class="row between">
+          <label for="formatSelect">Output Format</label>
+          <select id="formatSelect" style="width: 130px;" disabled>
+            <option value="image/jpeg">JPEG (.jpg)</option>
+            <option value="image/webp">WebP (.webp)</option>
+            <option value="image/png">PNG (.png)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dimensions Resize -->
+      <div class="tool-section">
+        <div class="section-title">
+          <span>Dimensions (Resize)</span>
+          <button id="lockRatioBtn" class="link-btn active" title="Aspect Ratio Lock" disabled>🔗 Ratio</button>
+        </div>
+        <div class="dim-grid">
+          <div class="dim-field">
+            <span>Width (px)</span>
+            <input type="number" id="widthInput" min="1" max="10000" disabled />
+          </div>
+          <span style="padding-bottom: 7px; color: var(--text-muted);">×</span>
+          <div class="dim-field">
+            <span>Height (px)</span>
+            <input type="number" id="heightInput" min="1" max="10000" disabled />
+          </div>
+        </div>
+        <div class="row" style="gap: 6px; flex-wrap: wrap;">
+          <button class="preset-btn" data-scale="0.25" disabled>25%</button>
+          <button class="preset-btn" data-scale="0.5" disabled>50%</button>
+          <button class="preset-btn" data-scale="0.75" disabled>75%</button>
+          <button class="preset-btn" data-scale="1" disabled>100%</button>
+        </div>
+      </div>
+
+      <!-- Crop Tool -->
+      <div class="tool-section">
+        <div class="section-title">
+          <span>Crop Photo</span>
+        </div>
+        <div class="crop-info" id="cropInfo">
+          "Crop Mode" on karke original photo par drag karein.
+        </div>
+        <div class="crop-btns">
+          <button id="toggleCropBtn" disabled>✂️ Crop Mode</button>
+          <button id="clearCropBtn" disabled>✖ Clear Crop</button>
+        </div>
+      </div>
+
+      <!-- Live Size & Savings Before Saving -->
+      <div class="tool-section">
+        <div class="section-title">
+          <span>Size Calculation (Before Save)</span>
+        </div>
+        <div class="size-card">
+          <div class="size-stat">
+            <span style="color: var(--text-muted);">Original Size:</span>
+            <strong id="origSizeText">—</strong>
+          </div>
+          <div class="size-stat">
+            <span style="color: var(--text-muted);">Resized / Compressed:</span>
+            <strong id="newSizeText" style="color: var(--accent);">—</strong>
+          </div>
+          <div class="size-stat">
+            <span style="color: var(--text-muted);">Output Dimensions:</span>
+            <span id="outDimText">—</span>
+          </div>
+          <div class="savings-pill" id="savingsText">Photo select karein</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Preview & Comparison Workspace -->
+    <main class="canvas-area">
+      <div class="view-bar">
+        <div class="view-tabs">
+          <button id="sideBySideTab" class="active" disabled>▥ Side-by-Side Preview</button>
+          <button id="compareSliderTab" disabled>↔ Comparison Slider</button>
+        </div>
+        <div class="pane-meta" id="statusText">Koi photo load nahi hai</div>
+      </div>
+
+      <!-- Dropzone -->
+      <div class="dropzone" id="dropzone">
+        <div style="font-size: 36px;">📁</div>
+        <h3>Photo yahan drag & drop karein ya click karein</h3>
+        <p>Sabhi processing aapke browser ke andar offline hoti hai — koi data kahin upload nahi hota.</p>
+      </div>
+
+      <!-- Preview Stage -->
+      <div class="preview-stage" id="previewStage">
+        <!-- Side-by-Side View -->
+        <div class="side-by-side" id="sideBySideView">
+          <div class="pane">
+            <div class="pane-header">
+              <span>Original / Uploaded Photo</span>
+              <span class="pane-meta" id="origMeta">—</span>
+            </div>
+            <div class="pane-body" id="origPaneBody">
+              <div class="crop-wrapper" id="cropWrapper">
+                <img id="origImg" alt="Original" />
+                <div class="crop-box" id="cropBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-header">
+              <span>Resized & Compressed Preview</span>
+              <span class="pane-meta" id="newMeta">—</span>
+            </div>
+            <div class="pane-body">
+              <img id="outImg" alt="Processed Preview" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Slider View -->
+        <div class="compare-container" id="compareView">
+          <div class="compare-stage" id="compareStage">
+            <img id="compareBeforeImg" alt="Before" />
+            <span class="compare-tag tag-before">Original</span>
+            <div class="compare-after-wrap" id="compareAfterWrap">
+              <img id="compareAfterImg" alt="After" />
+              <span class="compare-tag tag-after">Resized</span>
+            </div>
+          </div>
+          <div class="compare-range">
+            <div class="row between" style="margin-bottom: 4px; font-size: 12px;">
+              <span>◀ Resized</span>
+              <span id="compareSplitLabel">50%</span>
+              <span>Original ▶</span>
+            </div>
+            <input type="range" id="compareSlider" min="0" max="100" value="50" />
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // DOM Elements
+    const fileInput = document.getElementById("fileInput");
+    const openBtn = document.getElementById("openBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const dropzone = document.getElementById("dropzone");
+    const previewStage = document.getElementById("previewStage");
+
+    const qualitySlider = document.getElementById("qualitySlider");
+    const qualityInput = document.getElementById("qualityInput");
+    const formatSelect = document.getElementById("formatSelect");
+
+    const widthInput = document.getElementById("widthInput");
+    const heightInput = document.getElementById("heightInput");
+    const lockRatioBtn = document.getElementById("lockRatioBtn");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    const toggleCropBtn = document.getElementById("toggleCropBtn");
+    const clearCropBtn = document.getElementById("clearCropBtn");
+    const cropInfo = document.getElementById("cropInfo");
+    const cropWrapper = document.getElementById("cropWrapper");
+    const cropBox = document.getElementById("cropBox");
+
+    const origImg = document.getElementById("origImg");
+    const outImg = document.getElementById("outImg");
+    const origSizeText = document.getElementById("origSizeText");
+    const newSizeText = document.getElementById("newSizeText");
+    const outDimText = document.getElementById("outDimText");
+    const savingsText = document.getElementById("savingsText");
+    const origMeta = document.getElementById("origMeta");
+    const newMeta = document.getElementById("newMeta");
+    const statusText = document.getElementById("statusText");
+
+    const sideBySideTab = document.getElementById("sideBySideTab");
+    const compareSliderTab = document.getElementById("compareSliderTab");
+    const sideBySideView = document.getElementById("sideBySideView");
+    const compareView = document.getElementById("compareView");
+    const compareBeforeImg = document.getElementById("compareBeforeImg");
+    const compareAfterImg = document.getElementById("compareAfterImg");
+    const compareAfterWrap = document.getElementById("compareAfterWrap");
+    const compareSlider = document.getElementById("compareSlider");
+    const compareSplitLabel = document.getElementById("compareSplitLabel");
+
+    // App State
+    let sourceImage = new Image();
+    let originalFileSize = 0;
+    let originalFileName = "photo";
+    let lockAspectRatio = true;
+    let cropMode = false;
+    let isDraggingCrop = false;
+    let cropStart = { x: 0, y: 0 };
+    // Crop in natural image coordinates: { x, y, w, h } or null
+    let activeCrop = null;
+    let currentOutputBlob = null;
+    let currentOutputUrl = null;
+    let renderTimer = null;
+
+    function formatBytes(bytes) {
+      if (!bytes && bytes !== 0) return "—";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function getActiveSourceRect() {
+      if (activeCrop && activeCrop.w > 1 && activeCrop.h > 1) {
+        return activeCrop;
+      }
+      return {
+        x: 0,
+        y: 0,
+        w: sourceImage.naturalWidth,
+        h: sourceImage.naturalHeight
+      };
+    }
+
+    function setControlsEnabled(enabled) {
+      [
+        qualitySlider, qualityInput, formatSelect,
+        widthInput, heightInput, lockRatioBtn,
+        toggleCropBtn, clearCropBtn, resetAllBtn,
+        downloadBtn, sideBySideTab, compareSliderTab
+      ].forEach(el => el.disabled = !enabled);
+      presetBtns.forEach(btn => btn.disabled = !enabled);
+    }
+
+    function loadFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        alert("Kripya ek valid image file chunein.");
+        return;
+      }
+
+      originalFileSize = file.size;
+      originalFileName = file.name.replace(/\.[^/.]+$/, "") || "photo";
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        sourceImage = new Image();
+        sourceImage.onload = () => {
+          activeCrop = null;
+          cropBox.classList.remove("active");
+          cropMode = false;
+          toggleCropBtn.classList.remove("active");
+
+          qualitySlider.value = 80;
+          qualityInput.value = 80;
+
+          widthInput.value = sourceImage.naturalWidth;
+          heightInput.value = sourceImage.naturalHeight;
+
+          origImg.src = e.target.result;
+          compareBeforeImg.src = e.target.result;
+
+          origSizeText.textContent = formatBytes(originalFileSize);
+          origMeta.textContent = `${sourceImage.naturalWidth}×${sourceImage.naturalHeight} px • ${formatBytes(originalFileSize)}`;
+          statusText.textContent = `Loaded: ${file.name}`;
+
+          dropzone.style.display = "none";
+          previewStage.classList.add("active");
+          setControlsEnabled(true);
+
+          scheduleRender();
+        };
+        sourceImage.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function scheduleRender() {
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(renderProcessedImage, 40);
+    }
+
+    function renderProcessedImage() {
+      if (!sourceImage.naturalWidth) return;
+
+      const srcRect = getActiveSourceRect();
+      const targetW = Math.max(1, parseInt(widthInput.value, 10) || srcRect.w);
+      const targetH = Math.max(1, parseInt(heightInput.value, 10) || srcRect.h);
+      const qualityPct = Math.min(100, Math.max(1, parseInt(qualityInput.value, 10) || 80));
+      const mimeType = formatSelect.value;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      ctx.drawImage(
+        sourceImage,
+        srcRect.x, srcRect.y, srcRect.w, srcRect.h,
+        0, 0, targetW, targetH
+      );
+
+      const qualityDecimal = mimeType === "image/png" ? undefined : qualityPct / 100;
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        currentOutputBlob = blob;
+
+        if (currentOutputUrl) {
+          URL.revokeObjectURL(currentOutputUrl);
+        }
+        currentOutputUrl = URL.createObjectURL(blob);
+
+        outImg.src = currentOutputUrl;
+        compareAfterImg.src = currentOutputUrl;
+
+        // Match after-image rendered width to before-image inside comparison slider
+        syncComparisonWidths();
+
+        newSizeText.textContent = formatBytes(blob.size);
+        outDimText.textContent = `${targetW} × ${targetH} px`;
+        newMeta.textContent = `${targetW}×${targetH} px • ${formatBytes(blob.size)} (${qualityPct}%)`;
+
+        const diff = originalFileSize - blob.size;
+        const diffPct = ((diff / originalFileSize) * 100).toFixed(1);
+
+        if (diff >= 0) {
+          savingsText.style.background = "rgba(34, 197, 94, 0.15)";
+          savingsText.style.color = "#4ade80";
+          savingsText.textContent = `▼ ${formatBytes(diff)} kam hua (${diffPct}% saved)`;
+        } else {
+          savingsText.style.background = "rgba(245, 158, 11, 0.16)";
+          savingsText.style.color = "#fbbf24";
+          savingsText.textContent = `▲ ${formatBytes(Math.abs(diff))} badha (${Math.abs(diffPct)}% larger)`;
+        }
+      }, mimeType, qualityDecimal);
+    }
+
+    // Quality Sync (Slider <-> Number Input)
+    qualitySlider.addEventListener("input", () => {
+      qualityInput.value = qualitySlider.value;
+      scheduleRender();
+    });
+
+    qualityInput.addEventListener("input", () => {
+      let val = parseInt(qualityInput.value, 10);
+      if (isNaN(val)) return;
+      val = Math.min(100, Math.max(1, val));
+      qualitySlider.value = val;
+      scheduleRender();
+    });
+
+    formatSelect.addEventListener("change", scheduleRender);
+
+    // Dimensions Sync
+    lockRatioBtn.addEventListener("click", () => {
+      lockAspectRatio = !lockAspectRatio;
+      lockRatioBtn.classList.toggle("active", lockAspectRatio);
+    });
+
+    widthInput.addEventListener("input", () => {
+      const w = parseInt(widthInput.value, 10);
+      if (!w || w < 1 || !sourceImage.naturalWidth) return;
+      if (lockAspectRatio) {
+        const rect = getActiveSourceRect();
+        heightInput.value = Math.max(1, Math.round((w * rect.h) / rect.w));
+      }
+      scheduleRender();
+    });
+
+    heightInput.addEventListener("input", () => {
+      const h = parseInt(heightInput.value, 10);
+      if (!h || h < 1 || !sourceImage.naturalHeight) return;
+      if (lockAspectRatio) {
+        const rect = getActiveSourceRect();
+        widthInput.value = Math.max(1, Math.round((h * rect.w) / rect.h));
+      }
+      scheduleRender();
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const scale = parseFloat(btn.dataset.scale);
+        const rect = getActiveSourceRect();
+        widthInput.value = Math.max(1, Math.round(rect.w * scale));
+        heightInput.value = Math.max(1, Math.round(rect.h * scale));
+        scheduleRender();
+      });
+    });
+
+    // Cropping Logic
+    toggleCropBtn.addEventListener("click", () => {
+      cropMode = !cropMode;
+      toggleCropBtn.classList.toggle("active", cropMode);
+      cropInfo.textContent = cropMode
+        ? "Crop Mode ON: Original photo par mouse drag karke area chunein."
+        : "Crop Mode OFF.";
+    });
+
+    clearCropBtn.addEventListener("click", () => {
+      activeCrop = null;
+      cropBox.classList.remove("active");
+      widthInput.value = sourceImage.naturalWidth;
+      heightInput.value = sourceImage.naturalHeight;
+      cropInfo.textContent = "Crop hata diya gaya hai (Full photo active).";
+      scheduleRender();
+    });
+
+    cropWrapper.addEventListener("mousedown", (e) => {
+      if (!cropMode || !sourceImage.naturalWidth) return;
+      const imgRect = origImg.getBoundingClientRect();
+      if (
+        e.clientX < imgRect.left || e.clientX > imgRect.right ||
+        e.clientY < imgRect.top || e.clientY > imgRect.bottom
+      ) return;
+
+      isDraggingCrop = true;
+      cropStart = {
+        x: e.clientX - imgRect.left,
+        y: e.clientY - imgRect.top
+      };
+      cropBox.style.left = cropStart.x + "px";
+      cropBox.style.top = cropStart.y + "px";
+      cropBox.style.width = "0px";
+      cropBox.style.height = "0px";
+      cropBox.classList.add("active");
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDraggingCrop) return;
+      const imgRect = origImg.getBoundingClientRect();
+
+      const curX = Math.max(0, Math.min(e.clientX - imgRect.left, imgRect.width));
+      const curY = Math.max(0, Math.min(e.clientY - imgRect.top, imgRect.height));
+
+      const left = Math.min(cropStart.x, curX);
+      const top = Math.min(cropStart.y, curY);
+      const width = Math.abs(curX - cropStart.x);
+      const height = Math.abs(curY - cropStart.y);
+
+      cropBox.style.left = left + "px";
+      cropBox.style.top = top + "px";
+      cropBox.style.width = width + "px";
+      cropBox.style.height = height + "px";
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isDraggingCrop) return;
+      isDraggingCrop = false;
+
+      const imgRect = origImg.getBoundingClientRect();
+      const boxRect = cropBox.getBoundingClientRect();
+
+      if (boxRect.width < 8 || boxRect.height < 8) {
+        cropBox.classList.remove("active");
+        return;
+      }
+
+      const scaleX = sourceImage.naturalWidth / imgRect.width;
+      const scaleY = sourceImage.naturalHeight / imgRect.height;
+
+      activeCrop = {
+        x: Math.round((boxRect.left - imgRect.left) * scaleX),
+        y: Math.round((boxRect.top - imgRect.top) * scaleY),
+        w: Math.round(boxRect.width * scaleX),
+        h: Math.round(boxRect.height * scaleY)
+      };
+
+      widthInput.value = activeCrop.w;
+      heightInput.value = activeCrop.h;
+      cropInfo.textContent = `Cropped: ${activeCrop.w} × ${activeCrop.h} px`;
+      scheduleRender();
+    });
+
+    // View Switching (Side-by-Side vs Comparison Slider)
+    sideBySideTab.addEventListener("click", () => {
+      sideBySideTab.classList.add("active");
+      compareSliderTab.classList.remove("active");
+      sideBySideView.style.display = "grid";
+      compareView.classList.remove("active");
+    });
+
+    compareSliderTab.addEventListener("click", () => {
+      compareSliderTab.classList.add("active");
+      sideBySideTab.classList.remove("active");
+      sideBySideView.style.display = "none";
+      compareView.classList.add("active");
+      syncComparisonWidths();
+    });
+
+    function syncComparisonWidths() {
+      const rect = compareBeforeImg.getBoundingClientRect();
+      if (rect.width > 0) {
+        compareAfterImg.style.width = rect.width + "px";
+        compareAfterImg.style.height = rect.height + "px";
+      }
+    }
+
+    compareSlider.addEventListener("input", () => {
+      const pct = compareSlider.value;
+      compareAfterWrap.style.width = pct + "%";
+      compareSplitLabel.textContent = pct + "%";
+    });
+
+    window.addEventListener("resize", syncComparisonWidths);
+
+    // File Open / Drag & Drop / Reset / Download
+    openBtn.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) loadFile(e.target.files[0]);
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      if (!sourceImage.naturalWidth) return;
+      activeCrop = null;
+      cropBox.classList.remove("active");
+      qualitySlider.value = 80;
+      qualityInput.value = 80;
+      formatSelect.value = "image/jpeg";
+      widthInput.value = sourceImage.naturalWidth;
+      heightInput.value = sourceImage.naturalHeight;
+      cropInfo.textContent = "Sabhi settings reset ho gayi hain.";
+      scheduleRender();
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!currentOutputBlob) return;
+      const extMap = {
+        "image/jpeg": "jpg",
+        "image/webp": "webp",
+        "image/png": "png"
+      };
+      const ext = extMap[formatSelect.value] || "jpg";
+      const a = document.createElement("a");
+      a.href = currentOutputUrl;
+      a.download = `${originalFileName}-compressed.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  </script>
+</body>
+</html>

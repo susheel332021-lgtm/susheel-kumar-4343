@@ -1,0 +1,29 @@
+{
+  "name": "offline-photo-studio",
+  "version": "1.0.0",
+  "description": "Offline Photo Resizer, Compressor and Cropper",
+  "homepage": "https://www.google.com",
+  "author": {
+    "name": "Susheel Kumar",
+    "email": "susheel4343@gmail.com"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-deb": "electron-builder --linux deb"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.example.offlinephotostudio",
+    "productName": "Offline Photo Studio",
+    "linux": {
+      "target": [
+        "deb","flatpak"
+      ],
+      "category": "Graphics"
+    }
+  }
+}
