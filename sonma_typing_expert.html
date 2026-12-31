@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sonma Typing-Expert</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       CLASSIC SONMA TYPING-EXPERT & MODERN THEME STYLES
+       ===================================================================== */
+    :root {
+      --outer-bg: #9aa8f8;
+      --titlebar-bg: #ffffff;
+      --menubar-bg: #f3f3f3;
+      --card-border: #0000cc;
+      --card-bg: #eafcd5;
+      --sidebar-bg: #c8f29b;
+      --oval-bg: #dff9be;
+      --oval-border: #7cb342;
+      --heading-blue: #0000cc;
+      --olive-accent: #768d1f;
+      --typed-fade: #9ab886;
+      --active-word: #0000cc;
+      --upcoming-text: #111111;
+      --win-btn-face: linear-gradient(180deg, #ffffff 0%, #e4e7f2 55%, #cfd5e6 100%);
+      --win-btn-hover: linear-gradient(180deg, #ffffff 0%, #d8e6ff 55%, #b9d1ff 100%);
+      --win-btn-border: #707070;
+      --card-radius: 6px;
+      --card-shadow: 0 8px 24px rgba(0, 0, 60, 0.22);
+    }
+
+    body.modern-theme {
+      --outer-bg: #e2e8f0;
+      --titlebar-bg: #0f172a;
+      --menubar-bg: #1e293b;
+      --card-border: #2563eb;
+      --card-bg: #ffffff;
+      --sidebar-bg: #f1f5f9;
+      --oval-bg: #eff6ff;
+      --oval-border: #3b82f6;
+      --heading-blue: #1d4ed8;
+      --olive-accent: #2563eb;
+      --typed-fade: #94a3b8;
+      --active-word: #2563eb;
+      --upcoming-text: #0f172a;
+      --win-btn-face: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      --win-btn-hover: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      --win-btn-border: #94a3b8;
+      --card-radius: 16px;
+      --card-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--outer-bg);
+      font-family: 'Tahoma', 'Segoe UI', 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Windows Classic Title Bar */
+    .win-titlebar {
+      background-color: var(--titlebar-bg);
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      font-size: 12px;
+      color: #111;
+      border-bottom: 1px solid #dcdcdc;
+    }
+    body.modern-theme .win-titlebar {
+      color: #f8fafc;
+      border-bottom: 1px solid #334155;
+    }
+
+    .win-controls span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 24px;
+      font-size: 11px;
+      color: #444;
+      cursor: default;
+    }
+    body.modern-theme .win-controls span {
+      color: #cbd5e1;
+    }
+    .win-controls span:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+    .win-controls span.close-win:hover {
+      background: #e81123;
+      color: #fff;
+    }
+
+    /* Windows Menu Bar */
+    .win-menubar {
+      background-color: var(--menubar-bg);
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      font-size: 12px;
+      border-bottom: 1px solid #c9c9c9;
+    }
+    body.modern-theme .win-menubar {
+      border-bottom: 1px solid #334155;
+      color: #e2e8f0;
+    }
+
+    .menu-item {
+      padding: 2px 9px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 2px;
+    }
+    .menu-item:hover {
+      background-color: #dce8fc;
+      border-color: #7da2ce;
+      color: #000;
+    }
+    body.modern-theme .menu-item:hover {
+      background-color: #334155;
+      border-color: #475569;
+      color: #fff;
+    }
+
+    /* Main Desktop Workspace */
+    .desktop-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* Watermark inspired by classic software background */
+    .desktop-watermark {
+      margin-top: 14px;
+      opacity: 0.25;
+      pointer-events: none;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      color: #ffffff;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    body.modern-theme .desktop-watermark {
+      color: #475569;
+      opacity: 0.45;
+    }
+
+    /* Main Blue-Bordered Application Window Card */
+    .sonma-window {
+      width: 100%;
+      max-width: 820px;
+      min-height: 515px;
+      background-color: var(--card-bg);
+      border: 8px solid var(--card-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+    body.modern-theme .sonma-window {
+      border-width: 3px;
+    }
+
+    /* Classic Beveled Windows Buttons */
+    .sonma-btn {
+      background: var(--win-btn-face);
+      border: 1px solid var(--win-btn-border);
+      border-radius: 3px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #111;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 1px rgba(0,0,0,0.08);
+      transition: background 0.12s, transform 0.06s;
+    }
+    .sonma-btn:hover {
+      background: var(--win-btn-hover);
+      border-color: #3c7fb1;
+    }
+    .sonma-btn:active {
+      transform: translateY(1px);
+    }
+    body.modern-theme .sonma-btn {
+      border-radius: 8px;
+      padding: 6px 16px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Classic Small Close [x] Button inside Card */
+    .inner-close-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--olive-accent);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 2px;
+    }
+    .inner-close-btn:hover {
+      color: #b91c1c;
+    }
+    .inner-close-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      background: linear-gradient(180deg, #e8f8d0 0%, #b4dc78 100%);
+      border: 1px solid #6b8e23;
+      color: #ffffff;
+      text-shadow: 0 1px 1px #3b5311;
+      font-size: 11px;
+      font-weight: bold;
+      line-height: 1;
+      border-radius: 2px;
+    }
+    .inner-close-btn:hover .inner-close-box {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      border-color: #991b1b;
+    }
+
+    /* Welcome Screen Typography */
+    .welcome-subtitle {
+      color: var(--olive-accent);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.3px;
+    }
+    .welcome-title {
+      font-family: 'Oswald', 'Arial Narrow', Impact, sans-serif;
+      font-weight: 700;
+      font-size: clamp(36px, 6vw, 60px);
+      color: var(--heading-blue);
+      letter-spacing: 1px;
+      line-height: 1.05;
+      transform: scaleY(1.12);
+    }
+
+    /* Typewriter Card Hover */
+    .typewriter-choice {
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      padding: 8px;
+      border-radius: 10px;
+    }
+    .typewriter-choice:hover {
+      transform: translateY(-4px) scale(1.03);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 150, 0.18));
+    }
+
+    /* Setup Screen Step Numerals */
+    .step-numeral {
+      font-family: 'Arial Black', 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: 38px;
+      line-height: 0.95;
+      color: #829b22;
+      min-width: 28px;
+    }
+    body.modern-theme .step-numeral {
+      color: #2563eb;
+    }
+
+    /* Classic Listbox Styling */
+    .classic-listbox {
+      background: #ffffff;
+      border: 1px solid #7f9db9;
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.12);
+      overflow-y: auto;
+      font-size: 12.5px;
+      color: #111;
+    }
+    .lesson-row {
+      padding: 2px 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lesson-row:hover {
+      background-color: #e5f1fb;
+    }
+    .lesson-row.selected {
+      background-color: #0066cc;
+      color: #ffffff;
+    }
+
+    .result-row {
+      padding: 2px 6px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .result-row:hover {
+      background-color: #e5f1fb;
+    }
+    .result-row.selected {
+      background-color: #0066cc;
+      color: #ffffff;
+    }
+
+    /* Active Typing Test Screen Styles */
+    .typing-font {
+      font-family: 'Times New Roman', Georgia, 'Noto Sans Devanagari', serif;
+      line-height: 1.48;
+      letter-spacing: 0.2px;
+    }
+    .hindi-text {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      line-height: 1.65;
+    }
+
+    .word-token {
+      display: inline;
+      padding: 0 1px;
+      border-radius: 2px;
+    }
+    .word-typed {
+      color: var(--typed-fade);
+    }
+    .word-current {
+      color: var(--active-word);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.5px;
+    }
+    .word-upcoming {
+      color: var(--upcoming-text);
+    }
+    .typed-word-wrong {
+      color: #dc2626;
+      text-decoration: underline wavy #dc2626;
+    }
+
+    /* Blinking Typing Caret */
+    .typing-caret {
+      display: inline-block;
+      width: 1.5px;
+      height: 1.15em;
+      background-color: #000000;
+      vertical-align: text-bottom;
+      margin-left: 1px;
+      animation: caretBlink 0.9s infinite;
+    }
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Remaining Time Oval Badge */
+    .timer-oval {
+      width: 138px;
+      height: 82px;
+      border-radius: 50%;
+      background-color: var(--oval-bg);
+      border: 1.5px solid var(--oval-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Tahoma', 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      color: #111111;
+      box-shadow: inset 0 2px 5px rgba(255,255,255,0.6);
+    }
+
+    /* Horizontal Divider with Centered Pill */
+    .divider-pill-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0;
+    }
+    .divider-pill-wrap::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background-color: #9ac568;
+    }
+    .divider-pill {
+      position: relative;
+      background-color: var(--card-bg);
+      border: 1px solid #8eb85c;
+      border-radius: 3px;
+      padding: 1px 10px;
+      font-size: 12px;
+      color: #2f4514;
+      z-index: 1;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 14px;
+      height: 14px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-left: 1px solid #d4d4d4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border: 2px solid #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a0a0a0;
+    }
+
+    /* Print Styles */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       CLASSIC WINDOWS TITLE BAR
+       ===================================================================== -->
+  <header class="win-titlebar">
+    <div class="flex items-center gap-2 truncate">
+      <!-- Tiny App Icon -->
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="10" width="20" height="10" rx="2" fill="#4b5563"/>
+        <rect x="5" y="4" width="14" height="7" rx="1" fill="#fef08a" stroke="#4b5563" stroke-width="1.5"/>
+        <line x1="7" y1="6.5" x2="17" y2="6.5" stroke="#1e3a8a" stroke-width="1.5"/>
+        <line x1="7" y1="9" x2="14" y2="9" stroke="#1e3a8a" stroke-width="1.5"/>
+      </svg>
+      <span id="windowTitleText" class="truncate">Sonma Typing-Expert</span>
+    </div>
+    <div class="win-controls hidden sm:flex items-center">
+      <span title="Minimize">—</span>
+      <span title="Maximize">□</span>
+      <span class="close-win" title="Close" onclick="navigateTo('welcome')">✕</span>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       TOP APPLICATION MENU BAR
+       ===================================================================== -->
+  <nav class="win-menubar">
+    <div class="flex items-center gap-1">
+      <button class="menu-item" onclick="navigateTo('welcome')">Home</button>
+      <button class="menu-item" onclick="openModal('settingsModal')">Setting</button>
+      <button id="menuStatusBtn" class="menu-item" onclick="openStatusModal()">Status</button>
+      <button class="menu-item" onclick="openModal('helpModal')">Help</button>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="activeModeBadge" class="hidden md:inline-block text-[11px] px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-semibold">
+        Hindi Mode: Kruti Dev 010
+      </span>
+      <button id="themeToggleBtn" onclick="toggleTheme()" class="text-[11px] px-2.5 py-0.5 rounded border border-gray-400 bg-white text-gray-800 hover:bg-blue-50 font-semibold transition">
+        Switch to Modern UI
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       MAIN WORKSPACE CONTAINER
+       ===================================================================== -->
+  <main class="desktop-workspace">
+
+    <div class="sonma-window" id="sonmaWindow">
+
+      <!-- =================================================================
+           SCREEN 1: WELCOME SCREEN (Matches Screenshot 2)
+           ================================================================= -->
+      <section id="screenWelcome" class="flex-1 flex flex-col items-center justify-between py-9 px-6 text-center">
+        <div class="mt-2">
+          <div class="welcome-subtitle mb-2">Welcome To Sonma Typing-Expert</div>
+          <h1 class="welcome-title">Sonma Typing-Expert</h1>
+        </div>
+
+        <!-- Two Vintage Typewriter Illustrations Side-by-Side -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12 my-4">
+          <!-- English Typewriter -->
+          <div class="typewriter-choice flex flex-col items-center" onclick="selectLanguageFromWelcome('english')" title="Click to start English Typing">
+            <svg width="215" height="175" viewBox="0 0 240 195" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Paper Sheet -->
+              <path d="M68 18 L172 18 L175 72 L65 72 Z" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+              <text x="120" y="47" text-anchor="middle" fill="#374151" font-family="Arial, sans-serif" font-weight="bold" font-size="16" letter-spacing="1">ENGLISH</text>
+              <!-- Carriage Return Lever -->
+              <path d="M48 64 L32 54 L26 57" stroke="#4b5563" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="25" cy="57" r="3.5" fill="#1f2937"/>
+              <!-- Roller Platen -->
+              <rect x="46" y="64" width="148" height="14" rx="5" fill="#27272a" stroke="#18181b" stroke-width="1.5"/>
+              <rect x="38" y="66" width="8" height="10" rx="2" fill="#71717a"/>
+              <rect x="194" y="66" width="8" height="10" rx="2" fill="#71717a"/>
+              <!-- Paper Bail Bar -->
+              <line x1="54" y1="61" x2="186" y2="61" stroke="#d4d4d8" stroke-width="2"/>
+              <rect x="78" y="59" width="7" height="5" rx="1" fill="#18181b"/>
+              <rect x="155" y="59" width="7" height="5" rx="1" fill="#18181b"/>
+              <!-- Main Vintage Olive-Charcoal Body -->
+              <path d="M52 78 L188 78 L196 122 L204 166 C205 172 200 176 194 176 L46 176 C40 176 35 172 36 166 L44 122 Z" fill="#4b4a3f" stroke="#292822" stroke-width="2"/>
+              <!-- Top Ribbon Cover Hood -->
+              <path d="M62 78 L178 78 L183 114 L57 114 Z" fill="#5c5b4e" stroke="#292822" stroke-width="1.5"/>
+              <!-- Typebar Basket Opening -->
+              <path d="M78 96 Q120 82 162 96 L156 114 L84 114 Z" fill="#1c1917"/>
+              <!-- Metallic Typebars -->
+              <g stroke="#a8a29e" stroke-width="1">
+                <line x1="92" y1="112" x2="104" y2="95"/>
+                <line x1="100" y1="112" x2="110" y2="93"/>
+                <line x1="108" y1="112" x2="115" y2="92"/>
+                <line x1="120" y1="112" x2="120" y2="91"/>
+                <line x1="132" y1="112" x2="125" y2="92"/>
+                <line x1="140" y1="112" x2="130" y2="93"/>
+                <line x1="148" y1="112" x2="136" y2="95"/>
+              </g>
+              <!-- Keyboard Well -->
+              <rect x="52" y="118" width="136" height="48" rx="4" fill="#18181b"/>
+              <!-- Round Vintage Keys (4 Rows) -->
+              <g fill="#27272a" stroke="#e4e4e7" stroke-width="1.3">
+                <!-- Row 1 -->
+                <circle cx="64" cy="126" r="4.2"/><circle cx="76" cy="126" r="4.2"/><circle cx="88" cy="126" r="4.2"/><circle cx="100" cy="126" r="4.2"/><circle cx="112" cy="126" r="4.2"/><circle cx="124" cy="126" r="4.2"/><circle cx="136" cy="126" r="4.2"/><circle cx="148" cy="126" r="4.2"/><circle cx="160" cy="126" r="4.2"/><circle cx="172" cy="126" r="4.2"/>
+                <!-- Row 2 -->
+                <circle cx="68" cy="136" r="4.2"/><circle cx="80" cy="136" r="4.2"/><circle cx="92" cy="136" r="4.2"/><circle cx="104" cy="136" r="4.2"/><circle cx="116" cy="136" r="4.2"/><circle cx="128" cy="136" r="4.2"/><circle cx="140" cy="136" r="4.2"/><circle cx="152" cy="136" r="4.2"/><circle cx="164" cy="136" r="4.2"/><circle cx="176" cy="136" r="4.2"/>
+                <!-- Row 3 -->
+                <circle cx="72" cy="146" r="4.2"/><circle cx="84" cy="146" r="4.2"/><circle cx="96" cy="146" r="4.2"/><circle cx="108" cy="146" r="4.2"/><circle cx="120" cy="146" r="4.2"/><circle cx="132" cy="146" r="4.2"/><circle cx="144" cy="146" r="4.2"/><circle cx="156" cy="146" r="4.2"/><circle cx="168" cy="146" r="4.2"/>
+              </g>
+              <!-- Spacebar -->
+              <rect x="82" y="156" width="76" height="6" rx="3" fill="#27272a" stroke="#d4d4d8" stroke-width="1.2"/>
+              <!-- Rubber Feet -->
+              <rect x="46" y="176" width="16" height="4" rx="2" fill="#18181b"/>
+              <rect x="178" y="176" width="16" height="4" rx="2" fill="#18181b"/>
+            </svg>
+          </div>
+
+          <!-- Hindi Typewriter -->
+          <div class="typewriter-choice flex flex-col items-center" onclick="selectLanguageFromWelcome('hindi')" title="Click to start Hindi Typing">
+            <svg width="215" height="175" viewBox="0 0 240 195" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Paper Sheet -->
+              <path d="M68 18 L172 18 L175 72 L65 72 Z" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+              <text x="120" y="48" text-anchor="middle" fill="#374151" font-family="'Noto Sans Devanagari', sans-serif" font-weight="bold" font-size="18">हिन्दी</text>
+              <!-- Carriage Return Lever -->
+              <path d="M48 64 L32 54 L26 57" stroke="#4b5563" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="25" cy="57" r="3.5" fill="#1f2937"/>
+              <!-- Roller Platen -->
+              <rect x="46" y="64" width="148" height="14" rx="5" fill="#27272a" stroke="#18181b" stroke-width="1.5"/>
+              <rect x="38" y="66" width="8" height="10" rx="2" fill="#71717a"/>
+              <rect x="194" y="66" width="8" height="10" rx="2" fill="#71717a"/>
+              <!-- Paper Bail Bar -->
+              <line x1="54" y1="61" x2="186" y2="61" stroke="#d4d4d8" stroke-width="2"/>
+              <rect x="78" y="59" width="7" height="5" rx="1" fill="#18181b"/>
+              <rect x="155" y="59" width="7" height="5" rx="1" fill="#18181b"/>
+              <!-- Main Vintage Olive-Charcoal Body -->
+              <path d="M52 78 L188 78 L196 122 L204 166 C205 172 200 176 194 176 L46 176 C40 176 35 172 36 166 L44 122 Z" fill="#4b4a3f" stroke="#292822" stroke-width="2"/>
+              <!-- Top Ribbon Cover Hood -->
+              <path d="M62 78 L178 78 L183 114 L57 114 Z" fill="#5c5b4e" stroke="#292822" stroke-width="1.5"/>
+              <!-- Typebar Basket Opening -->
+              <path d="M78 96 Q120 82 162 96 L156 114 L84 114 Z" fill="#1c1917"/>
+              <g stroke="#a8a29e" stroke-width="1">
+                <line x1="92" y1="112" x2="104" y2="95"/>
+                <line x1="100" y1="112" x2="110" y2="93"/>
+                <line x1="108" y1="112" x2="115" y2="92"/>
+                <line x1="120" y1="112" x2="120" y2="91"/>
+                <line x1="132" y1="112" x2="125" y2="92"/>
+                <line x1="140" y1="112" x2="130" y2="93"/>
+                <line x1="148" y1="112" x2="136" y2="95"/>
+              </g>
+              <!-- Keyboard Well -->
+              <rect x="52" y="118" width="136" height="48" rx="4" fill="#18181b"/>
+              <!-- Round Vintage Keys -->
+              <g fill="#27272a" stroke="#e4e4e7" stroke-width="1.3">
+                <circle cx="64" cy="126" r="4.2"/><circle cx="76" cy="126" r="4.2"/><circle cx="88" cy="126" r="4.2"/><circle cx="100" cy="126" r="4.2"/><circle cx="112" cy="126" r="4.2"/><circle cx="124" cy="126" r="4.2"/><circle cx="136" cy="126" r="4.2"/><circle cx="148" cy="126" r="4.2"/><circle cx="160" cy="126" r="4.2"/><circle cx="172" cy="126" r="4.2"/>
+                <circle cx="68" cy="136" r="4.2"/><circle cx="80" cy="136" r="4.2"/><circle cx="92" cy="136" r="4.2"/><circle cx="104" cy="136" r="4.2"/><circle cx="116" cy="136" r="4.2"/><circle cx="128" cy="136" r="4.2"/><circle cx="140" cy="136" r="4.2"/><circle cx="152" cy="136" r="4.2"/><circle cx="164" cy="136" r="4.2"/><circle cx="176" cy="136" r="4.2"/>
+                <circle cx="72" cy="146" r="4.2"/><circle cx="84" cy="146" r="4.2"/><circle cx="96" cy="146" r="4.2"/><circle cx="108" cy="146" r="4.2"/><circle cx="120" cy="146" r="4.2"/><circle cx="132" cy="146" r="4.2"/><circle cx="144" cy="146" r="4.2"/><circle cx="156" cy="146" r="4.2"/><circle cx="168" cy="146" r="4.2"/>
+              </g>
+              <rect x="82" y="156" width="76" height="6" rx="3" fill="#27272a" stroke="#d4d4d8" stroke-width="1.2"/>
+              <rect x="46" y="176" width="16" height="4" rx="2" fill="#18181b"/>
+              <rect x="178" y="176" width="16" height="4" rx="2" fill="#18181b"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Bottom Prompt -->
+        <button onclick="navigateTo('setup')" class="mb-2 inline-flex items-center gap-2 text-[14px] font-semibold text-[#768d1f] hover:underline cursor-pointer bg-transparent border-none">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#84b838] text-white text-[10px] shadow-sm">▶</span>
+          <span>Press Enter Key to go Next</span>
+        </button>
+      </section>
+
+      <!-- =================================================================
+           SCREEN 2: TYPING TEST SETUP SCREEN (Matches Screenshot 1)
+           ================================================================= -->
+      <section id="screenSetup" class="hidden flex-1 flex flex-col justify-between p-4 sm:p-5">
+        <!-- Top Row: Header & Close -->
+        <div class="flex items-start justify-between mb-1">
+          <h2 class="text-[22px] sm:text-[25px] font-normal text-[#6f851b] leading-none tracking-tight">Typing Test</h2>
+          <button class="inner-close-btn" onclick="navigateTo('welcome')" title="Return to Welcome Screen">
+            <span>Close</span>
+            <span class="inner-close-box">x</span>
+          </button>
+        </div>
+
+        <!-- Main Setup Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 flex-1 items-start mt-1">
+          <!-- Left Controls Column (8 cols) -->
+          <div class="md:col-span-8 flex flex-col gap-3">
+            <!-- Step 1: Select Language and Test Text -->
+            <div class="flex items-start gap-2.5">
+              <div class="step-numeral pt-1">1</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[13px] font-bold text-[#111] underline">Select Language and Test Text</span>
+                  <div class="flex items-center gap-4 text-[13px] font-bold text-[#111]">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="langRadio" value="english" checked onchange="switchLanguage('english')" class="accent-blue-700" />
+                      <span>English</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="langRadio" value="hindi" onchange="switchLanguage('hindi')" class="accent-blue-700" />
+                      <span>Hindi</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Lesson Listbox -->
+                <div id="lessonListBox" class="classic-listbox h-[175px] w-full rounded-[2px]"></div>
+              </div>
+            </div>
+
+            <!-- Step 2 & Step 3 Row -->
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6 mt-1">
+              <!-- Step 2: Duration -->
+              <div class="flex items-center gap-2.5">
+                <div class="step-numeral">2</div>
+                <div>
+                  <div class="text-[13px] font-bold text-[#111] underline mb-1">Duration</div>
+                  <select id="durationSelect" class="bg-white border border-[#7f9db9] text-[13px] px-2 py-1 rounded-[2px] min-w-[92px] focus:outline-none">
+                    <option value="1">1 min.</option>
+                    <option value="2">2 min.</option>
+                    <option value="3">3 min.</option>
+                    <option value="5">5 min.</option>
+                    <option value="10">10 min.</option>
+                    <option value="15" selected>15 min.</option>
+                    <option value="20">20 min.</option>
+                    <option value="30">30 min.</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Step 3: Start Test & Choose Text -->
+              <div class="flex items-center gap-2.5">
+                <div class="step-numeral">3</div>
+                <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                  <button onclick="startTypingTest()" class="sonma-btn min-w-[115px] py-1.5">Start Test</button>
+                  <button onclick="openModal('customTextModal')" class="sonma-btn min-w-[115px] py-1.5">Choose Text</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Previous Results Section -->
+            <div class="pl-0 sm:pl-9 mt-1">
+              <div class="text-[13px] font-bold text-[#111] underline mb-1">See Previous Results :</div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-start gap-2.5">
+                <div id="previousResultsBox" class="classic-listbox h-[76px] flex-1 rounded-[2px]"></div>
+                <div class="flex sm:flex-col gap-2 justify-end">
+                  <button onclick="viewSelectedResult()" class="sonma-btn text-left min-w-[115px] flex items-center gap-1.5">
+                    <span class="text-[10px]">▸</span>
+                    <span>View Results</span>
+                  </button>
+                  <button onclick="printSelectedResult()" class="sonma-btn text-left min-w-[115px] flex items-center gap-1.5">
+                    <span class="text-[10px]">▸</span>
+                    <span>Print Results</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Clock + Hands on Keyboard Illustration (4 cols) -->
+          <div class="md:col-span-4 flex flex-col items-center justify-between h-full">
+            <div class="w-full text-right md:text-left font-bold text-[13px] text-[#111] mb-1.5">
+              Time :- <span id="liveClockDisplay">9:08:13 PM</span>
+            </div>
+
+            <!-- Overhead Hands Typing on Keyboard Illustration -->
+            <div class="w-full max-w-[225px] bg-white border border-[#9db87b] rounded-[3px] overflow-hidden shadow-inner flex items-center justify-center">
+              <svg viewBox="0 0 220 340" class="w-full h-auto max-h-[325px]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f7d3ba"/>
+                    <stop offset="100%" stop-color="#dfb08c"/>
+                  </linearGradient>
+                  <linearGradient id="kbGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#f3f4f6"/>
+                    <stop offset="100%" stop-color="#e5e7eb"/>
+                  </linearGradient>
+                </defs>
+                <!-- Desk Background -->
+                <rect width="220" height="340" fill="#f8fafc"/>
+                <!-- Vertical Keyboard Body -->
+                <rect x="14" y="8" width="165" height="324" rx="8" fill="url(#kbGrad)" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Key Columns (Vertical orientation matching screenshot) -->
+                <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1">
+                  <!-- Col 1 (Function Keys) -->
+                  <rect x="24" y="18" width="18" height="22" rx="2"/><rect x="24" y="45" width="18" height="22" rx="2"/><rect x="24" y="72" width="18" height="22" rx="2"/><rect x="24" y="99" width="18" height="22" rx="2"/>
+                  <rect x="24" y="132" width="18" height="22" rx="2"/><rect x="24" y="159" width="18" height="22" rx="2"/><rect x="24" y="186" width="18" height="22" rx="2"/><rect x="24" y="213" width="18" height="22" rx="2"/>
+                  <rect x="24" y="246" width="18" height="22" rx="2"/><rect x="24" y="273" width="18" height="22" rx="2"/><rect x="24" y="300" width="18" height="22" rx="2"/>
+
+                  <!-- Col 2 (Number Row) -->
+                  <rect x="49" y="18" width="22" height="22" rx="2"/><rect x="49" y="43" width="22" height="22" rx="2"/><rect x="49" y="68" width="22" height="22" rx="2"/><rect x="49" y="93" width="22" height="22" rx="2"/>
+                  <rect x="49" y="118" width="22" height="22" rx="2"/><rect x="49" y="143" width="22" height="22" rx="2"/><rect x="49" y="168" width="22" height="22" rx="2"/><rect x="49" y="193" width="22" height="22" rx="2"/>
+                  <rect x="49" y="218" width="22" height="22" rx="2"/><rect x="49" y="243" width="22" height="22" rx="2"/><rect x="49" y="268" width="22" height="22" rx="2"/><rect x="49" y="293" width="22" height="30" rx="2"/>
+
+                  <!-- Col 3 (Top Row QWERTY) -->
+                  <rect x="75" y="18" width="22" height="28" rx="2"/><rect x="75" y="49" width="22" height="22" rx="2"/><rect x="75" y="74" width="22" height="22" rx="2"/><rect x="75" y="99" width="22" height="22" rx="2"/>
+                  <rect x="75" y="124" width="22" height="22" rx="2"/><rect x="75" y="149" width="22" height="22" rx="2"/><rect x="75" y="174" width="22" height="22" rx="2"/><rect x="75" y="199" width="22" height="22" rx="2"/>
+                  <rect x="75" y="224" width="22" height="22" rx="2"/><rect x="75" y="249" width="22" height="22" rx="2"/><rect x="75" y="274" width="22" height="22" rx="2"/><rect x="75" y="299" width="22" height="24" rx="2"/>
+
+                  <!-- Col 4 (Home Row ASDF) -->
+                  <rect x="101" y="18" width="22" height="32" rx="2"/><rect x="101" y="53" width="22" height="22" rx="2"/><rect x="101" y="78" width="22" height="22" rx="2"/><rect x="101" y="103" width="22" height="22" rx="2"/>
+                  <rect x="101" y="128" width="22" height="22" rx="2"/><rect x="101" y="153" width="22" height="22" rx="2"/><rect x="101" y="178" width="22" height="22" rx="2"/><rect x="101" y="203" width="22" height="22" rx="2"/>
+                  <rect x="101" y="228" width="22" height="22" rx="2"/><rect x="101" y="253" width="22" height="22" rx="2"/><rect x="101" y="278" width="22" height="45" rx="2"/>
+
+                  <!-- Col 5 (Bottom Row ZXCV) -->
+                  <rect x="127" y="18" width="22" height="38" rx="2"/><rect x="127" y="59" width="22" height="22" rx="2"/><rect x="127" y="84" width="22" height="22" rx="2"/><rect x="127" y="109" width="22" height="22" rx="2"/>
+                  <rect x="127" y="134" width="22" height="22" rx="2"/><rect x="127" y="159" width="22" height="22" rx="2"/><rect x="127" y="184" width="22" height="22" rx="2"/><rect x="127" y="209" width="22" height="22" rx="2"/>
+                  <rect x="127" y="234" width="22" height="22" rx="2"/><rect x="127" y="259" width="22" height="22" rx="2"/><rect x="127" y="284" width="22" height="39" rx="2"/>
+
+                  <!-- Col 6 (Spacebar Row) -->
+                  <rect x="153" y="18" width="20" height="28" rx="2"/><rect x="153" y="49" width="20" height="24" rx="2"/><rect x="153" y="76" width="20" height="26" rx="2"/>
+                  <rect x="153" y="105" width="20" height="122" rx="3"/>
+                  <rect x="153" y="230" width="20" height="26" rx="2"/><rect x="153" y="259" width="20" height="24" rx="2"/><rect x="153" y="286" width="20" height="37" rx="2"/>
+                </g>
+
+                <!-- Left Hand (Top) -->
+                <g opacity="0.95">
+                  <path d="M220 22 C192 28 175 40 162 55 C150 68 148 92 156 105 C164 116 184 114 202 102 L220 92 Z" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1.2"/>
+                  <!-- Fingers reaching onto keys -->
+                  <rect x="108" y="45" width="54" height="12" rx="6" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                  <rect x="98" y="62" width="64" height="13" rx="6.5" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                  <rect x="104" y="80" width="58" height="13" rx="6.5" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                  <rect x="115" y="97" width="46" height="12" rx="6" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                  <!-- Thumb -->
+                  <path d="M164 106 Q146 118 148 134 Q154 140 164 128 Z" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                </g>
+
+                <!-- Right Hand (Bottom) -->
+                <g opacity="0.95">
+                  <path d="M220 228 C192 222 172 226 158 242 C146 256 146 284 162 298 C178 310 198 312 220 315 Z" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1.2"/>
+                  <!-- Thumb on spacebar -->
+                  <path d="M162 238 Q144 224 146 208 Q154 204 164 218 Z" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                  <!-- Fingers reaching onto keys -->
+                  <rect x="102" y="234" width="60" height="13" rx="6.5" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                  <rect x="96" y="252" width="66" height="13" rx="6.5" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                  <rect x="102" y="270" width="60" height="13" rx="6.5" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                  <rect x="114" y="287" width="48" height="12" rx="6" fill="url(#skinGrad)" stroke="#c79673" stroke-width="1"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Note -->
+        <div class="mt-2 pt-1 text-[12px] font-bold text-[#111]">
+          Note:- Low speed but Correct Typing test gives better result than wrong increased speed.
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SCREEN 3: ACTIVE TYPING TEST SCREEN (Matches Screenshots 3, 4, 5)
+           ================================================================= -->
+      <section id="screenTest" class="hidden flex-1 flex flex-col md:flex-row min-h-[500px]">
+        <!-- Left Typing Panel (~72%) -->
+        <div class="flex-1 md:w-[72%] p-4 sm:p-5 flex flex-col justify-between bg-[var(--card-bg)]" onclick="focusTypingInput()">
+          <!-- Top Reading Passage Box -->
+          <div id="readingDisplay" class="typing-font text-[19px] sm:text-[21px] h-[205px] overflow-hidden pr-1 select-none">
+            <!-- Populated dynamically with word spans -->
+          </div>
+
+          <!-- Center Divider Rule with Pill -->
+          <div class="divider-pill-wrap">
+            <span class="divider-pill">Type the above texts below</span>
+          </div>
+
+          <!-- Bottom User Typing Area -->
+          <div class="relative flex-1 min-h-[185px] max-h-[215px] overflow-y-auto pt-1 cursor-text" id="typingAreaBox">
+            <div id="typedOutputDisplay" class="typing-font text-[19px] sm:text-[21px] text-[#111] whitespace-pre-wrap break-words"></div>
+            <!-- Hidden/Transparent Input for Seamless Desktop, Mobile & Hindi IME Capture -->
+            <textarea id="hiddenTypingInput"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              aria-label="Typing input area"
+              class="opacity-0 absolute inset-0 w-full h-full resize-none cursor-text"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Right Sidebar (~28%) -->
+        <aside class="w-full md:w-[28%] bg-[var(--sidebar-bg)] p-3.5 sm:p-4 flex flex-col justify-between border-t md:border-t-0 md:border-l border-[#b4e084]">
+          <!-- Top Close + Remaining Time Oval -->
+          <div class="flex flex-col items-center">
+            <div class="w-full flex justify-end mb-2">
+              <button class="inner-close-btn" onclick="endTestAndReturnSetup()" title="Close Test">
+                <span>Close</span>
+                <span class="inner-close-box">x</span>
+              </button>
+            </div>
+
+            <div class="text-[14px] font-bold text-[#111] mb-3 tracking-tight">Remaining Time</div>
+
+            <div class="timer-oval" id="timerDisplay">15:00</div>
+
+            <!-- Subtle Live Helper Indicator (Non-intrusive, toggleable) -->
+            <div id="liveStatsPill" class="mt-4 text-center text-[11.5px] text-[#2f4a12] font-semibold">
+              <div>Start typing to begin timer</div>
+              <div id="liveWpmReadout" class="mt-0.5 opacity-80">WPM: 0 | Acc: 100%</div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Buttons: Pause & New -->
+          <div class="flex flex-row md:flex-col gap-2.5 mt-4 md:mt-0">
+            <button id="pauseBtn" onclick="togglePauseTest()" class="sonma-btn flex-1 py-1.5 text-[13px]">Pause</button>
+            <button onclick="restartCurrentTest()" class="sonma-btn flex-1 py-1.5 text-[13px]">New</button>
+          </div>
+        </aside>
+      </section>
+
+    </div>
+
+    <!-- Subtle Softonic-style Desktop Watermark -->
+    <div class="desktop-watermark">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <polygon points="12 6 13.8 10.2 18.4 10.6 14.9 13.6 16 18 12 15.6 8 18 9.1 13.6 5.6 10.6 10.2 10.2 12 6"/>
+      </svg>
+      <span>Sonma Typing-Expert Web Edition</span>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       MODAL 1: SETTINGS MODAL ("Setting" Menu)
+       ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#eafcd5] border-4 border-[#0000cc] rounded-lg w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="bg-[#0000cc] text-white px-4 py-2 flex items-center justify-between font-bold text-sm">
+        <span>Sonma Typing-Expert — Settings</span>
+        <button onclick="closeModal('settingsModal')" class="text-white hover:text-red-300 font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-4 text-[13px] text-[#111]">
+        <!-- Hindi Keyboard Layout -->
+        <div>
+          <label class="block font-bold mb-1">Hindi Typing Keyboard Layout:</label>
+          <select id="settingHindiLayout" class="w-full bg-white border border-gray-400 rounded px-2.5 py-1.5">
+            <option value="krutidev">Kruti Dev 010 (Remington Gail Auto-Converter)</option>
+            <option value="inscript">Inscript Hindi (Standard Government Layout)</option>
+            <option value="unicode">Direct System Hindi Keyboard (Unicode / IME)</option>
+          </select>
+          <p class="text-[11px] text-gray-700 mt-1">
+            * In <b>Kruti Dev 010</b> mode, typing English QWERTY keys (like <code>d</code>, <code>k</code>, <code>f</code>, <code>h</code>) automatically outputs Devanagari characters (<code>क</code>, <code>ा</code>, <code>ि</code>, <code>ी</code>)!
+          </p>
+        </div>
+
+        <!-- Backspace Rule -->
+        <div>
+          <label class="block font-bold mb-1">Backspace Key Behavior:</label>
+          <select id="settingBackspace" class="w-full bg-white border border-gray-400 rounded px-2.5 py-1.5">
+            <option value="full">Full Backspace Allowed (Practice Mode)</option>
+            <option value="word">Current Word Only (Standard Exam Mode)</option>
+            <option value="disabled">Backspace Disabled (Strict Exam Mode)</option>
+          </select>
+        </div>
+
+        <!-- Font Size -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Passage Font Size:</label>
+            <select id="settingFontSize" class="w-full bg-white border border-gray-400 rounded px-2.5 py-1.5">
+              <option value="18">Small (18px)</option>
+              <option value="21" selected>Normal (21px)</option>
+              <option value="25">Large (25px)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Interface Theme:</label>
+            <select id="settingTheme" class="w-full bg-white border border-gray-400 rounded px-2.5 py-1.5">
+              <option value="classic">Classic Sonma Green</option>
+              <option value="modern">Modern Clean UI</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Checkboxes -->
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2 cursor-pointer font-semibold">
+            <input type="checkbox" id="settingSound" checked class="accent-blue-700 w-4 h-4" />
+            <span>Enable Typewriter Keystroke Sound Effects</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer font-semibold">
+            <input type="checkbox" id="settingHighlightError" checked class="accent-blue-700 w-4 h-4" />
+            <span>Highlight Misspelled Words in Red</span>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-[#b8dc8e]">
+          <button onclick="saveSettings()" class="sonma-btn">Save & Apply</button>
+          <button onclick="closeModal('settingsModal')" class="sonma-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: CHOOSE CUSTOM TEXT MODAL ("Choose Text" Button)
+       ===================================================================== -->
+  <div id="customTextModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#eafcd5] border-4 border-[#0000cc] rounded-lg w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="bg-[#0000cc] text-white px-4 py-2 flex items-center justify-between font-bold text-sm">
+        <span>Choose Custom Practice Text</span>
+        <button onclick="closeModal('customTextModal')" class="text-white hover:text-red-300 font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-[#111]">
+        <div>
+          <label class="block font-bold mb-1">Lesson Title:</label>
+          <input type="text" id="customLessonTitle" placeholder="e.g., Custom Exam Paragraph 01" class="w-full bg-white border border-gray-400 rounded px-2.5 py-1.5" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Paste or Type Practice Paragraph:</label>
+          <textarea id="customLessonBody" rows="5" placeholder="Paste any English or Hindi paragraph here..." class="w-full bg-white border border-gray-400 rounded p-2.5 font-serif text-sm"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="sonma-btn cursor-pointer inline-flex items-center gap-1.5">
+            <span>Upload .txt File</span>
+            <input type="file" accept=".txt" onchange="handleTxtUpload(event)" class="hidden" />
+          </label>
+          <div class="flex gap-2">
+            <button onclick="addCustomLesson()" class="sonma-btn">Add & Select Lesson</button>
+            <button onclick="closeModal('customTextModal')" class="sonma-btn">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: RESULT / STATUS SCORECARD MODAL
+       ===================================================================== -->
+  <div id="resultModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div id="printArea" class="bg-[#eafcd5] border-4 border-[#0000cc] rounded-lg w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="bg-[#0000cc] text-white px-4 py-2.5 flex items-center justify-between font-bold text-sm">
+        <span>Sonma Typing-Expert — Test Result Scorecard</span>
+        <button onclick="closeModal('resultModal')" class="text-white hover:text-red-300 font-bold">✕</button>
+      </div>
+      <div class="p-5 text-[#111] space-y-4">
+        <div class="text-center border-b border-[#9ac568] pb-3">
+          <div class="text-xs uppercase tracking-wider font-bold text-[#6f851b]">Official Typing Performance Report</div>
+          <h3 id="resLessonName" class="text-base font-bold text-[#0000cc] mt-0.5">English Lesson - 01</h3>
+          <div id="resDateMeta" class="text-xs text-gray-700 mt-0.5">Date: -- | Duration: 15 min.</div>
+        </div>
+
+        <!-- Primary Speed & Accuracy Cards -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-white border border-[#8eb85c] rounded p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-gray-600">NET SPEED</div>
+            <div id="resNetWpm" class="text-2xl font-extrabold text-[#0000cc]">0</div>
+            <div class="text-[11px] font-semibold text-gray-500">WPM</div>
+          </div>
+          <div class="bg-white border border-[#8eb85c] rounded p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-gray-600">GROSS SPEED</div>
+            <div id="resGrossWpm" class="text-2xl font-extrabold text-[#111]">0</div>
+            <div class="text-[11px] font-semibold text-gray-500">WPM</div>
+          </div>
+          <div class="bg-white border border-[#8eb85c] rounded p-3 shadow-sm">
+            <div class="text-[11px] font-bold text-gray-600">ACCURACY</div>
+            <div id="resAccuracy" class="text-2xl font-extrabold text-[#5b7a13]">100%</div>
+            <div class="text-[11px] font-semibold text-gray-500">Percent</div>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown Table -->
+        <div class="bg-white border border-[#8eb85c] rounded p-3 text-[13px] grid grid-cols-2 gap-y-2 gap-x-4">
+          <div class="flex justify-between"><span>Total Words Typed:</span> <strong id="resTotalWords">0</strong></div>
+          <div class="flex justify-between"><span>Correct Words:</span> <strong id="resCorrectWords" class="text-green-700">0</strong></div>
+          <div class="flex justify-between"><span>Wrong Words:</span> <strong id="resWrongWords" class="text-red-600">0</strong></div>
+          <div class="flex justify-between"><span>Keystrokes (Gross):</span> <strong id="resKeystrokes">0</strong></div>
+          <div class="flex justify-between"><span>Backspace Used:</span> <strong id="resBackspaces">0</strong></div>
+          <div class="flex justify-between"><span>Time Taken:</span> <strong id="resTimeTaken">00:00</strong></div>
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+          <button onclick="window.print()" class="sonma-btn">🖨 Print Result</button>
+          <div class="flex gap-2">
+            <button onclick="closeModal('resultModal'); startTypingTest();" class="sonma-btn">Retake Test</button>
+            <button onclick="closeModal('resultModal'); navigateTo('setup');" class="sonma-btn">Back to Setup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: HELP & FINGER PLACEMENT GUIDE ("Help" Menu)
+       ===================================================================== -->
+  <div id="helpModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#eafcd5] border-4 border-[#0000cc] rounded-lg w-full max-w-2xl shadow-2xl overflow-hidden">
+      <div class="bg-[#0000cc] text-white px-4 py-2 flex items-center justify-between font-bold text-sm">
+        <span>Sonma Typing-Expert — Help & Finger Placement Guide</span>
+        <button onclick="closeModal('helpModal')" class="text-white hover:text-red-300 font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-[#111] max-h-[80vh] overflow-y-auto">
+        <div class="bg-white border border-[#8eb85c] rounded p-3">
+          <h4 class="font-bold text-[#0000cc] mb-1">1. Proper Home-Row Finger Position</h4>
+          <p class="text-xs leading-relaxed">
+            Place your left-hand fingers on <b>A - S - D - F</b> and your right-hand fingers on <b>J - K - L - ;</b>. Both thumbs should rest lightly on the <b>Spacebar</b>. Keep your wrists elevated and eyes focused on the reading passage above.
+          </p>
+          <!-- Visual Color-Coded Home Row Diagram -->
+          <div class="mt-3 grid grid-cols-10 gap-1 text-center font-mono text-xs font-bold">
+            <div class="bg-rose-200 border border-rose-400 py-1.5 rounded">A<br><span class="text-[9px] font-normal">L.Pinky</span></div>
+            <div class="bg-amber-200 border border-amber-400 py-1.5 rounded">S<br><span class="text-[9px] font-normal">L.Ring</span></div>
+            <div class="bg-emerald-200 border border-emerald-400 py-1.5 rounded">D<br><span class="text-[9px] font-normal">L.Mid</span></div>
+            <div class="bg-sky-200 border border-sky-400 py-1.5 rounded">F<br><span class="text-[9px] font-normal">L.Index</span></div>
+            <div class="bg-sky-100 border border-sky-300 py-1.5 rounded">G<br><span class="text-[9px] font-normal">L.Index</span></div>
+            <div class="bg-purple-100 border border-purple-300 py-1.5 rounded">H<br><span class="text-[9px] font-normal">R.Index</span></div>
+            <div class="bg-purple-200 border border-purple-400 py-1.5 rounded">J<br><span class="text-[9px] font-normal">R.Index</span></div>
+            <div class="bg-emerald-200 border border-emerald-400 py-1.5 rounded">K<br><span class="text-[9px] font-normal">R.Mid</span></div>
+            <div class="bg-amber-200 border border-amber-400 py-1.5 rounded">L<br><span class="text-[9px] font-normal">R.Ring</span></div>
+            <div class="bg-rose-200 border border-rose-400 py-1.5 rounded">;<br><span class="text-[9px] font-normal">R.Pinky</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-[#8eb85c] rounded p-3">
+          <h4 class="font-bold text-[#0000cc] mb-1">2. Hindi Typing (Kruti Dev 010 & Inscript)</h4>
+          <p class="text-xs leading-relaxed">
+            Select <b>Hindi</b> on the Setup screen. By default, our built-in <b>Kruti Dev 010 Remington Gail engine</b> converts standard QWERTY keystrokes directly into Hindi Devanagari characters (e.g., <code>d=क, k=ा, f=ि, h=ी, j=र, l=स, e=म, r=त, y=ल</code>). You can switch between Kruti Dev 010, Inscript, or System Unicode IME anytime from the <b>Setting</b> menu.
+          </p>
+        </div>
+
+        <div class="bg-white border border-[#8eb85c] rounded p-3">
+          <h4 class="font-bold text-[#0000cc] mb-1">3. Keyboard Shortcuts</h4>
+          <ul class="text-xs list-disc pl-5 space-y-1">
+            <li><b>Enter</b> on Welcome Screen: Proceeds immediately to Typing Test Setup.</li>
+            <li><b>Spacebar</b> during Test: Submits the current word and advances to the next word.</li>
+            <li><b>Esc</b> during Test: Pauses or resumes the active countdown timer.</li>
+          </ul>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="closeModal('helpModal')" class="sonma-btn">Got It</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION (Non-blocking alternative to alert())
+       ===================================================================== -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 bg-[#0000cc] text-white text-xs font-semibold px-4 py-2.5 rounded shadow-lg z-50 border border-white/30">
+    Notification
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT LOGIC
+       ===================================================================== -->
+  <script>
+    /* ---------------------------------------------------------------------
+       1. COMPLETE LESSON DATABASE (17 English + 12 Hindi Authentic Lessons)
+       --------------------------------------------------------------------- */
+    const LESSONS_DB = {
+      english: [
+        {
+          id: 'en_01',
+          title: '01. Home-Row Practice (ASDF & ;LKJ)',
+          text: 'asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj asdf ;lkj'
+        },
+        {
+          id: 'en_02',
+          title: '02. Home-Row Practice (ASDFG & ;LKJH)',
+          text: 'asdfg ;lkjh asdfg ;lkjh asdfg ;lkjh asdfg ;lkjh fdsa hjkl fdsa hjkl asdfg ;lkjh dad sad lad fad had jag lag sag hag ask all fall hall gall shall glass flask'
+        },
+        {
+          id: 'en_03',
+          title: '03. Top-Row Practice (QWER & UIOP)',
+          text: 'qwer uiop qwer uiop qwer uiop qwer uiop rewq poiu rewq poiu wire pier ripe wipe pour tour sour four quiet quite power tower lower'
+        },
+        {
+          id: 'en_04',
+          title: '04. Top-Row Practice (QWERT & YUIOP)',
+          text: 'qwert yuiop qwert yuiop trewq poiuy trewq poiuy write type quote equity poetry query priority territory property opportunity'
+        },
+        {
+          id: 'en_05',
+          title: '05. Bottom-Row Practice (ZXCV & /.,M)',
+          text: 'zxcv /.,m zxcv /.,m zxcv /.,m vcxz m,./ vcxz m,./ exam calm zoom moon cave wave zinc mix fix six'
+        },
+        {
+          id: 'en_06',
+          title: '06. Bottom-Row Practice (ZXCVB & /.,MN)',
+          text: 'zxcvb /.,mn zxcvb /.,mn bvcxz nm,./ bvcxz nm,./ brave cabin zebra mobile number combine common minimum maximum'
+        },
+        {
+          id: 'en_07',
+          title: '07. Practice of Shift Key With All Row',
+          text: 'Asdf Jkl; Qwer Uiop Zxcv M,./ India Rajasthan Jaipur Delhi Mumbai Kolkata Chennai Bengaluru Hyderabad Pune'
+        },
+        {
+          id: 'en_08',
+          title: '08. Practice of 3-5 Letters Word',
+          text: 'cat dog sun sky pen book tree fish bird star moon rain wind fire gold silver green black white happy smart quick brave'
+        },
+        {
+          id: 'en_09',
+          title: '09. Practice of 5-10 Letters Word',
+          text: 'computer keyboard monitor printer software hardware internet network database security keyboarding accuracy discipline concentration'
+        },
+        {
+          id: 'en_10',
+          title: '10. A to Z Letters Sentence Practice',
+          text: 'The quick brown fox jumps upon right over a lazy dog. The quick brown fox jumps upon right over a lazy dog. Pack my box with five dozen liquor jugs. Sphinx of black quartz, judge my vow.'
+        },
+        {
+          id: 'en_11',
+          title: '11. Practice of Numbers (0 to 9)',
+          text: '12345 67890 12345 67890 1947 1950 2001 2020 2025 2026 100 250 500 750 1000 9876543210 1024 2048 4096'
+        },
+        {
+          id: 'en_12',
+          title: '12. The Life of Abraham Lincoln',
+          text: 'Abraham Lincoln was born on February 12, 1809, in a small log cabin in Kentucky. He grew up reading books by candlelight and taught himself law through sheer determination and hard work. Eventually he became the sixteenth President of the United States.'
+        },
+        {
+          id: 'en_13',
+          title: '13. DNA Research - Human Genome Project',
+          text: 'Deoxyribonucleic acid carries the genetic instructions used in the growth, development, functioning, and reproduction of all known living organisms. The Human Genome Project mapped the complete sequence of human DNA.'
+        },
+        {
+          id: 'en_14',
+          title: '14. Story of Four Little Rabbits',
+          text: 'Once upon a time there were four little rabbits. Their names were: Flopsy, Mopsy, Cottontail, and Peter. They lived with their Mother under the root of a very big fir tree. "Now, children," said old Mrs. Rabbit one morning, "you may go into the fields or down the road. But don\'t go into Mr. McGregor\'s garden."'
+        },
+        {
+          id: 'en_15',
+          title: '15. The Little Match Girl',
+          text: 'It was bitterly cold and snow was falling on the last evening of the old year. In the cold and gloom a poor little girl walked bareheaded and barefoot through the quiet streets carrying a bundle of matches.'
+        },
+        {
+          id: 'en_16',
+          title: '16. Tools for Creating New value',
+          text: 'Innovation begins when curious minds question routine methods and combine existing tools in unexpected ways. True productivity balances speed with precision and thoughtful craftsmanship.'
+        },
+        {
+          id: 'en_17',
+          title: '17. The Great Greek writer - Aesop',
+          text: 'Aesop was a famous storyteller in ancient Greece whose short fables taught timeless lessons about wisdom, honesty, patience, and kindness. Slow and steady wins the race remains one of his most remembered morals.'
+        }
+      ],
+      hindi: [
+        {
+          id: 'hi_01',
+          title: '01. Home-Row Practice (क ा ि ी ह स य श)',
+          text: 'क ा ि ी ह स य श क ा ि ी ह स य श कर सर हर पर कल फल जल नल बल चल'
+        },
+        {
+          id: 'hi_02',
+          title: '02. Top-Row Practice (ु म त ज ल न प व च ख)',
+          text: 'मन तन जन वन धन पवन चमन नमन कमल महल शहर सफर नगर डगर'
+        },
+        {
+          id: 'hi_03',
+          title: '03. Bottom-Row Practice (्र ग ब अ इ द उ ए ण)',
+          text: 'अब कब सब तब जब आम काम नाम दाम राम शाम घर पर चल कर पढ़'
+        },
+        {
+          id: 'hi_04',
+          title: '04. सरल हिन्दी शब्द अभ्यास (Simple Words)',
+          text: 'भारत माता की जय हमारा देश महान है शिक्षा जीवन का आधार है समय बहुत कीमती है परिश्रम ही सफलता की कुंजी है'
+        },
+        {
+          id: 'hi_05',
+          title: '05. मात्राओं का विशेष अभ्यास (Matra Practice)',
+          text: 'किताब किसान विकास विज्ञान कंप्यूटर विद्यार्थी शिक्षक समाचार पत्रिका संस्कृति साहित्य इतिहास भूगोल'
+        },
+        {
+          id: 'hi_06',
+          title: '06. संयुक्ताक्षर अभ्यास (Compound Characters)',
+          text: 'क्षत्रिय त्रिशूल ज्ञानी श्रमिक राष्ट्र प्रेम प्रकाश स्वास्थ्य कर्तव्य समर्पण स्वावलंबन'
+        },
+        {
+          id: 'hi_07',
+          title: '07. भारत का संविधान (Indian Constitution)',
+          text: 'हम भारत के लोग भारत को एक संपूर्ण प्रभुत्व संपन्न समाजवादी पंथनिरपेक्ष लोकतंत्रात्मक गणराज्य बनाने के लिए तथा उसके समस्त नागरिकों को न्याय स्वतंत्रता और समता प्राप्त कराने के लिए दृढ़ संकल्पित हैं।'
+        },
+        {
+          id: 'hi_08',
+          title: '08. राजस्थान की गौरवशाली संस्कृति',
+          text: 'राजस्थान अपनी वीरता लोक कला संगीत और ऐतिहासिक दुर्गों के लिए विश्व भर में प्रसिद्ध है। जयपुर को गुलाबी नगरी कहा जाता है और यहाँ की मेहमाननवाजी अद्वितीय है।'
+        },
+        {
+          id: 'hi_09',
+          title: '09. पर्यावरण संरक्षण और हमारा दायित्व',
+          text: 'पेड़ पौधे हमारी धरती के फेफड़े हैं। स्वच्छ वायु और शुद्ध जल के लिए अधिक से अधिक वृक्ष लगाना तथा प्लास्टिक का उपयोग कम करना प्रत्येक नागरिक का कर्तव्य है।'
+        },
+        {
+          id: 'hi_10',
+          title: '10. डिजिटल भारत और तकनीकी क्रांति',
+          text: 'सूचना प्रौद्योगिकी के विस्तार ने शिक्षा बैंकिंग और प्रशासन को आम नागरिक के द्वार तक पहुँचा दिया है। तेज और शुद्ध टंकण कौशल आज के युग की प्रमुख आवश्यकता है।'
+        },
+        {
+          id: 'hi_11',
+          title: '11. स्वामी विवेकानंद के प्रेरक विचार',
+          text: 'उठो जागो और तब तक मत रुको जब तक लक्ष्य की प्राप्ति न हो जाए। मनुष्य के भीतर अनंत शक्ति विद्यमान है केवल आत्मविश्वास और एकाग्रता से उसे जागृत करना होता है।'
+        },
+        {
+          id: 'hi_12',
+          title: '12. अनुशासन और समय प्रबंधन',
+          text: 'जो व्यक्ति समय का सम्मान करता है समय भी उसका सम्मान करता है। नियमित अभ्यास और धैर्य से कठिन से कठिन कार्य भी सरल बन जाता है।'
+        }
+      ]
+    };
+
+    /* ---------------------------------------------------------------------
+       2. KRUTI DEV 010 (REMINGTON GAIL) & INSCRIPT CHARACTER MAPS
+       --------------------------------------------------------------------- */
+    const KRUTI_DEV_MAP = {
+      'a': 'ं', 'b': 'इ', 'c': 'ब', 'd': 'क', 'e': 'म', 'f': 'ि', 'g': 'ह',
+      'h': 'ी', 'i': 'प', 'j': 'र', 'k': 'ा', 'l': 'स', 'm': 'उ', 'n': 'द',
+      'o': 'व', 'p': 'च', 'q': 'ु', 'r': 'त', 's': 'े', 't': 'ज', 'u': 'न',
+      'v': 'अ', 'w': 'ू', 'x': 'ग', 'y': 'ल', 'z': '्र', ';': 'य', '\'': 'श',
+      ',': 'ए', '.': 'ण', '/': 'ध', '[': 'ख', ']': ',',
+      'A': 'ा', 'B': 'ठ', 'C': 'ब्', 'D': 'क्', 'E': 'म्', 'F': 'थ्', 'G': 'ळ',
+      'H': 'भ्', 'I': 'प्', 'J': 'श्र', 'K': 'ज्ञ', 'L': 'स्', 'M': 'ड', 'N': 'छ',
+      'O': 'व्', 'P': 'च्', 'Q': 'फ', 'R': 'त्', 'S': 'ै', 'T': 'ज्', 'U': 'न्',
+      'V': 'ट', 'W': 'ॅ', 'X': 'ग्', 'Y': 'ल्', 'Z': 'र्', ':': 'रू', '"': 'ष्'
+    };
+
+    const INSCRIPT_MAP = {
+      'a': 'ो', 'b': 'व', 'c': 'म', 'd': '्', 'e': 'ा', 'f': 'ि', 'g': 'ु',
+      'h': 'प', 'i': 'ग', 'j': 'र', 'k': 'क', 'l': 'त', 'm': 'स', 'n': 'ल',
+      'o': 'द', 'p': 'ज', 'q': 'ौ', 'r': 'ी', 's': 'े', 't': 'ू', 'u': 'ह',
+      'v': 'न', 'w': 'ै', 'x': 'ं', 'y': 'ब', 'z': 'े', ';': 'च', '\'': 'ट',
+      'A': 'ओ', 'B': 'झ', 'C': 'ण', 'D': 'अ', 'E': 'आ', 'F': 'इ', 'G': 'उ',
+      'H': 'फ', 'I': 'घ', 'J': 'ऱ', 'K': 'ख', 'L': 'थ', 'M': 'श', 'N': 'ळ',
+      'O': 'ध', 'P': 'झ', 'Q': 'औ', 'R': 'ई', 'S': 'ए', 'T': 'ऊ', 'U': 'ङ',
+      'V': 'न', 'W': 'ऐ', 'X': 'ँ', 'Y': 'भ', 'Z': 'र्'
+    };
+
+    /* ---------------------------------------------------------------------
+       3. APPLICATION STATE & STORAGE INITIALIZATION
+       --------------------------------------------------------------------- */
+    const state = {
+      screen: 'welcome', // 'welcome' | 'setup' | 'test'
+      language: 'english',
+      selectedLessonIndex: 0,
+      durationMinutes: 15,
+      settings: {
+        hindiLayout: 'krutidev',
+        backspaceMode: 'full',
+        fontSize: 21,
+        theme: 'classic',
+        soundEnabled: true,
+        highlightError: true
+      },
+      // Active Test State
+      testWords: [],
+      completedWords: [], // { expected, typed, isCorrect }
+      currentWordInput: '',
+      isRunning: false,
+      isPaused: false,
+      remainingSeconds: 900,
+      totalSeconds: 900,
+      timerInterval: null,
+      keystrokes: 0,
+      backspaces: 0,
+      lastResult: null,
+      selectedHistoryIndex: 0
+    };
+
+    // Load saved results or seed with classic default entry matching screenshot
+    let savedResults = JSON.parse(localStorage.getItem('sonma_typing_results') || 'null');
+    if (!savedResults || !Array.isArray(savedResults) || savedResults.length === 0) {
+      savedResults = [
+        {
+          summaryLine: '35-15 06-01-21 (WEL) Welcome To Sonma Typing-Expert',
+          lessonTitle: '10. A to Z Letters Sentence Practice',
+          language: 'English',
+          dateStr: '06-01-2021',
+          durationMin: 15,
+          netWpm: 35,
+          grossWpm: 37,
+          accuracy: 96,
+          totalWords: 540,
+          correctWords: 525,
+          wrongWords: 15,
+          keystrokes: 2775,
+          backspaces: 18,
+          timeTaken: '15:00'
+        }
+      ];
+      localStorage.setItem('sonma_typing_results', JSON.stringify(savedResults));
+    }
+
+    // Load saved settings if any
+    const storedSettings = JSON.parse(localStorage.getItem('sonma_typing_settings') || 'null');
+    if (storedSettings) {
+      Object.assign(state.settings, storedSettings);
+    }
+
+    /* ---------------------------------------------------------------------
+       4. WEB AUDIO SYNTHESIZED TYPEWRITER SOUND EFFECTS
+       --------------------------------------------------------------------- */
+    let audioCtx = null;
+    function playTypeSound(type = 'key') {
+      if (!state.settings.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+
+        if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'space') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(85, now + 0.045);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.025);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        }
+      } catch (e) {
+        // Ignore audio context restrictions if blocked
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       5. NAVIGATION, THEME & CLOCK MANAGEMENT
+       --------------------------------------------------------------------- */
+    function navigateTo(targetScreen) {
+      stopTimer();
+      state.screen = targetScreen;
+
+      document.getElementById('screenWelcome').classList.add('hidden');
+      document.getElementById('screenSetup').classList.add('hidden');
+      document.getElementById('screenTest').classList.add('hidden');
+
+      if (targetScreen === 'welcome') {
+        document.getElementById('screenWelcome').classList.remove('hidden');
+        document.getElementById('windowTitleText').textContent = 'Sonma Typing-Expert';
+      } else if (targetScreen === 'setup') {
+        document.getElementById('screenSetup').classList.remove('hidden');
+        renderLessonList();
+        renderPreviousResults();
+        updateWindowTitle();
+      } else if (targetScreen === 'test') {
+        document.getElementById('screenTest').classList.remove('hidden');
+        updateWindowTitle();
+      }
+    }
+
+    function updateWindowTitle() {
+      const lessons = LESSONS_DB[state.language];
+      const lesson = lessons[state.selectedLessonIndex] || lessons[0];
+      const langLabel = state.language === 'english' ? 'English' : 'Hindi';
+      document.getElementById('windowTitleText').textContent =
+        `Sonma Typing-Expert - [${langLabel} Lesson - ${lesson.title}]`;
+
+      const modeBadge = document.getElementById('activeModeBadge');
+      if (state.language === 'hindi') {
+        modeBadge.classList.remove('hidden');
+        const mapNames = { krutidev: 'Kruti Dev 010', inscript: 'Inscript', unicode: 'Unicode IME' };
+        modeBadge.textContent = `Hindi Mode: ${mapNames[state.settings.hindiLayout]}`;
+      } else {
+        modeBadge.classList.add('hidden');
+      }
+    }
+
+    function selectLanguageFromWelcome(lang) {
+      state.language = lang;
+      state.selectedLessonIndex = 0;
+      const radios = document.querySelectorAll('input[name="langRadio"]');
+      radios.forEach(r => r.checked = (r.value === lang));
+      navigateTo('setup');
+    }
+
+    function switchLanguage(lang) {
+      state.language = lang;
+      state.selectedLessonIndex = 0;
+      renderLessonList();
+      updateWindowTitle();
+    }
+
+    function toggleTheme() {
+      const nextTheme = state.settings.theme === 'classic' ? 'modern' : 'classic';
+      applyTheme(nextTheme);
+      state.settings.theme = nextTheme;
+      localStorage.setItem('sonma_typing_settings', JSON.stringify(state.settings));
+    }
+
+    function applyTheme(theme) {
+      const btn = document.getElementById('themeToggleBtn');
+      if (theme === 'modern') {
+        document.body.classList.add('modern-theme');
+        btn.textContent = 'Switch to Classic Sonma';
+      } else {
+        document.body.classList.remove('modern-theme');
+        btn.textContent = 'Switch to Modern UI';
+      }
+    }
+
+    // Live Digital Clock for Setup Screen
+    function updateLiveClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      const el = document.getElementById('liveClockDisplay');
+      if (el) el.textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    /* ---------------------------------------------------------------------
+       6. RENDER LESSON LIST & PREVIOUS RESULTS ON SETUP SCREEN
+       --------------------------------------------------------------------- */
+    function renderLessonList() {
+      const container = document.getElementById('lessonListBox');
+      const lessons = LESSONS_DB[state.language];
+      container.innerHTML = '';
+
+      lessons.forEach((lesson, idx) => {
+        const div = document.createElement('div');
+        div.className = `lesson-row ${idx === state.selectedLessonIndex ? 'selected' : ''}`;
+        if (state.language === 'hindi') div.classList.add('hindi-text');
+        div.textContent = lesson.title;
+        div.onclick = () => {
+          state.selectedLessonIndex = idx;
+          renderLessonList();
+          updateWindowTitle();
+        };
+        div.ondblclick = () => {
+          state.selectedLessonIndex = idx;
+          startTypingTest();
+        };
+        container.appendChild(div);
+      });
+
+      // Scroll selected row into view
+      const selectedEl = container.querySelector('.selected');
+      if (selectedEl) {
+        selectedEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function renderPreviousResults() {
+      const box = document.getElementById('previousResultsBox');
+      box.innerHTML = '';
+      savedResults.forEach((res, idx) => {
+        const row = document.createElement('div');
+        row.className = `result-row ${idx === state.selectedHistoryIndex ? 'selected' : ''}`;
+        row.textContent = res.summaryLine;
+        row.onclick = () => {
+          state.selectedHistoryIndex = idx;
+          renderPreviousResults();
+        };
+        row.ondblclick = () => {
+          state.selectedHistoryIndex = idx;
+          viewSelectedResult();
+        };
+        box.appendChild(row);
+      });
+    }
+
+    function viewSelectedResult() {
+      const res = savedResults[state.selectedHistoryIndex] || savedResults[0];
+      if (!res) return;
+      populateResultModal(res);
+      openModal('resultModal');
+    }
+
+    function printSelectedResult() {
+      const res = savedResults[state.selectedHistoryIndex] || savedResults[0];
+      if (!res) return;
+      populateResultModal(res);
+      openModal('resultModal');
+      setTimeout(() => window.print(), 250);
+    }
+
+    function openStatusModal() {
+      const res = state.lastResult || savedResults[0];
+      if (res) {
+        populateResultModal(res);
+        openModal('resultModal');
+      } else {
+        showToast('Complete a typing test first to inspect Status!');
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       7. CUSTOM TEXT / FILE UPLOAD HANDLER
+       --------------------------------------------------------------------- */
+    function handleTxtUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('customLessonTitle').value = file.name.replace(/\.txt$/i, '');
+        document.getElementById('customLessonBody').value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function addCustomLesson() {
+      const titleInput = document.getElementById('customLessonTitle').value.trim();
+      const bodyInput = document.getElementById('customLessonBody').value.trim().replace(/\s+/g, ' ');
+      if (!bodyInput) {
+        showToast('Please enter or upload some practice text first.');
+        return;
+      }
+      const list = LESSONS_DB[state.language];
+      const num = String(list.length + 1).padStart(2, '0');
+      const finalTitle = `${num}. ${titleInput || 'Custom Practice Text'}`;
+      list.push({
+        id: 'custom_' + Date.now(),
+        title: finalTitle,
+        text: bodyInput
+      });
+      state.selectedLessonIndex = list.length - 1;
+      renderLessonList();
+      updateWindowTitle();
+      closeModal('customTextModal');
+      showToast('Custom lesson added and selected!');
+    }
+
+    /* ---------------------------------------------------------------------
+       8. ACTIVE TYPING TEST ENGINE
+       --------------------------------------------------------------------- */
+    function startTypingTest() {
+      const durSelect = document.getElementById('durationSelect');
+      state.durationMinutes = parseInt(durSelect.value, 10) || 15;
+      state.totalSeconds = state.durationMinutes * 60;
+      state.remainingSeconds = state.totalSeconds;
+
+      const lessons = LESSONS_DB[state.language];
+      const lesson = lessons[state.selectedLessonIndex] || lessons[0];
+
+      // Repeat passage words smoothly if passage is short so long tests never run dry
+      const baseWords = lesson.text.trim().split(/\s+/);
+      let expandedWords = [...baseWords];
+      while (expandedWords.length < 320) {
+        expandedWords = expandedWords.concat(baseWords);
+      }
+
+      state.testWords = expandedWords;
+      state.completedWords = [];
+      state.currentWordInput = '';
+      state.isRunning = false;
+      state.isPaused = false;
+      state.keystrokes = 0;
+      state.backspaces = 0;
+
+      document.getElementById('pauseBtn').textContent = 'Pause';
+      document.getElementById('liveStatsPill').innerHTML = `
+        <div>Start typing to begin timer</div>
+        <div id="liveWpmReadout" class="mt-0.5 opacity-80">WPM: 0 | Acc: 100%</div>
+      `;
+
+      updateTimerDisplay();
+      navigateTo('test');
+      renderTypingScreen();
+      focusTypingInput();
+    }
+
+    function restartCurrentTest() {
+      startTypingTest();
+      showToast('Test reset! Start typing whenever ready.');
+    }
+
+    function endTestAndReturnSetup() {
+      if (state.completedWords.length > 0 || state.currentWordInput.length > 0) {
+        finishTypingTest(false);
+      } else {
+        navigateTo('setup');
+      }
+    }
+
+    function focusTypingInput() {
+      const input = document.getElementById('hiddenTypingInput');
+      if (input && !state.isPaused) {
+        input.focus();
+      }
+    }
+
+    function startTimerIfNeeded() {
+      if (state.isRunning || state.isPaused) return;
+      state.isRunning = true;
+      state.timerInterval = setInterval(() => {
+        if (state.isPaused) return;
+        state.remainingSeconds--;
+        updateTimerDisplay();
+        updateLiveMetrics();
+
+        if (state.remainingSeconds <= 0) {
+          finishTypingTest(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.isRunning = false;
+    }
+
+    function togglePauseTest() {
+      if (!state.isRunning && state.completedWords.length === 0 && !state.currentWordInput) {
+        showToast('Start typing first to start the timer.');
+        return;
+      }
+      state.isPaused = !state.isPaused;
+      const btn = document.getElementById('pauseBtn');
+      if (state.isPaused) {
+        btn.textContent = 'Resume';
+        showToast('Test Paused. Click Resume to continue.');
+      } else {
+        btn.textContent = 'Pause';
+        focusTypingInput();
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, state.remainingSeconds) / 60);
+      const secs = Math.max(0, state.remainingSeconds) % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      document.getElementById('timerDisplay').textContent = formatted;
+    }
+
+    function updateLiveMetrics() {
+      const elapsedSeconds = Math.max(1, state.totalSeconds - state.remainingSeconds);
+      const elapsedMinutes = elapsedSeconds / 60;
+      const correctCount = state.completedWords.filter(w => w.isCorrect).length;
+      const totalTypedCount = state.completedWords.length;
+
+      const grossWpm = Math.round(totalTypedCount / elapsedMinutes);
+      const netWpm = Math.round(correctCount / elapsedMinutes);
+      const accuracy = totalTypedCount > 0
+        ? Math.round((correctCount / totalTypedCount) * 100)
+        : 100;
+
+      const readout = document.getElementById('liveWpmReadout');
+      if (readout) {
+        readout.textContent = `Net WPM: ${netWpm} | Gross: ${grossWpm} | Acc: ${accuracy}%`;
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       9. KEYBOARD INPUT HANDLING (ENGLISH + KRUTI DEV 010 + INSCRIPT)
+       --------------------------------------------------------------------- */
+    const typingInputEl = document.getElementById('hiddenTypingInput');
+
+    typingInputEl.addEventListener('keydown', (e) => {
+      if (state.screen !== 'test') return;
+      if (state.isPaused) {
+        e.preventDefault();
+        return;
+      }
+
+      // Handle Backspace rules
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (state.settings.backspaceMode === 'disabled') {
+          playTypeSound('error');
+          return;
+        }
+        if (state.currentWordInput.length > 0) {
+          state.currentWordInput = state.currentWordInput.slice(0, -1);
+          state.backspaces++;
+          playTypeSound('key');
+          renderTypingScreen();
+        } else if (state.settings.backspaceMode === 'full' && state.completedWords.length > 0) {
+          const prev = state.completedWords.pop();
+          state.currentWordInput = prev.typed;
+          state.backspaces++;
+          playTypeSound('key');
+          renderTypingScreen();
+        }
+        return;
+      }
+
+      // Handle Spacebar or Enter -> Commit current word
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (state.currentWordInput.length === 0) return;
+
+        startTimerIfNeeded();
+        const currentIdx = state.completedWords.length;
+        const expectedWord = state.testWords[currentIdx] || '';
+        const isCorrect = state.currentWordInput === expectedWord;
+
+        state.completedWords.push({
+          expected: expectedWord,
+          typed: state.currentWordInput,
+          isCorrect
+        });
+        state.currentWordInput = '';
+        state.keystrokes++;
+
+        playTypeSound(isCorrect ? 'space' : 'error');
+        renderTypingScreen();
+        updateLiveMetrics();
+        return;
+      }
+
+      // Printable single character in Hindi Kruti Dev / Inscript mode
+      if (
+        state.language === 'hindi' &&
+        state.settings.hindiLayout !== 'unicode' &&
+        e.key.length === 1 &&
+        !e.ctrlKey && !e.metaKey && !e.altKey
+      ) {
+        e.preventDefault();
+        startTimerIfNeeded();
+        const map = state.settings.hindiLayout === 'krutidev' ? KRUTI_DEV_MAP : INSCRIPT_MAP;
+        const mappedChar = map[e.key] !== undefined ? map[e.key] : e.key;
+        state.currentWordInput += mappedChar;
+        state.keystrokes++;
+        playTypeSound('key');
+        renderTypingScreen();
+        return;
+      }
+    });
+
+    // Standard input event for English & System Unicode Hindi IME
+    typingInputEl.addEventListener('input', (e) => {
+      if (state.screen !== 'test' || state.isPaused) {
+        typingInputEl.value = '';
+        return;
+      }
+      if (state.language === 'hindi' && state.settings.hindiLayout !== 'unicode') {
+        typingInputEl.value = '';
+        return;
+      }
+
+      const val = typingInputEl.value;
+      if (!val) return;
+
+      startTimerIfNeeded();
+
+      // If pasted or typed with spaces
+      if (val.includes(' ') || val.includes('\n')) {
+        const parts = val.split(/\s+/);
+        parts.forEach((part, i) => {
+          if (i < parts.length - 1) {
+            const combined = state.currentWordInput + part;
+            if (combined.length > 0) {
+              const expectedWord = state.testWords[state.completedWords.length] || '';
+              const isCorrect = combined === expectedWord;
+              state.completedWords.push({ expected: expectedWord, typed: combined, isCorrect });
+              state.currentWordInput = '';
+              playTypeSound(isCorrect ? 'space' : 'error');
+            }
+          } else {
+            state.currentWordInput += part;
+          }
+        });
+      } else {
+        state.currentWordInput += val;
+        state.keystrokes += val.length;
+        playTypeSound('key');
+      }
+
+      typingInputEl.value = '';
+      renderTypingScreen();
+      updateLiveMetrics();
+    });
+
+    /* ---------------------------------------------------------------------
+       10. RENDER READING PASSAGE & TYPED OUTPUT (Matches Screenshots 3-5)
+       --------------------------------------------------------------------- */
+    function renderTypingScreen() {
+      const readingEl = document.getElementById('readingDisplay');
+      const typedEl = document.getElementById('typedOutputDisplay');
+      const fontSize = state.settings.fontSize + 'px';
+
+      readingEl.style.fontSize = fontSize;
+      typedEl.style.fontSize = fontSize;
+
+      if (state.language === 'hindi') {
+        readingEl.classList.add('hindi-text');
+        typedEl.classList.add('hindi-text');
+      } else {
+        readingEl.classList.remove('hindi-text');
+        typedEl.classList.remove('hindi-text');
+      }
+
+      const activeIdx = state.completedWords.length;
+      // Render a clean window of words around activeIdx for crisp performance
+      const startSlice = Math.max(0, activeIdx - 28);
+      const endSlice = Math.min(state.testWords.length, startSlice + 85);
+
+      let readingHtml = '';
+      for (let i = startSlice; i < endSlice; i++) {
+        const word = escapeHtml(state.testWords[i]);
+        if (i < activeIdx) {
+          readingHtml += `<span class="word-token word-typed">${word}</span> `;
+        } else if (i === activeIdx) {
+          readingHtml += `<span id="activeTargetWord" class="word-token word-current">${word}</span> `;
+        } else {
+          readingHtml += `<span class="word-token word-upcoming">${word}</span> `;
+        }
+      }
+      readingEl.innerHTML = readingHtml;
+
+      // Auto-scroll reading display so the active underlined word stays comfortably visible
+      const activeSpan = document.getElementById('activeTargetWord');
+      if (activeSpan) {
+        const offsetTop = activeSpan.offsetTop - readingEl.offsetTop;
+        if (offsetTop > 75) {
+          readingEl.scrollTop = offsetTop - 55;
+        } else {
+          readingEl.scrollTop = 0;
+        }
+      }
+
+      // Render User Typed Text in Bottom Box with Blinking Cursor
+      let typedHtml = '';
+      state.completedWords.forEach(item => {
+        const safeTyped = escapeHtml(item.typed);
+        if (!item.isCorrect && state.settings.highlightError) {
+          typedHtml += `<span class="typed-word-wrong">${safeTyped}</span> `;
+        } else {
+          typedHtml += `<span>${safeTyped}</span> `;
+        }
+      });
+      typedHtml += `<span>${escapeHtml(state.currentWordInput)}</span><span class="typing-caret"></span>`;
+      typedEl.innerHTML = typedHtml;
+
+      // Auto-scroll bottom typing box to keep cursor in view
+      const typingBox = document.getElementById('typingAreaBox');
+      typingBox.scrollTop = typingBox.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /* ---------------------------------------------------------------------
+       11. FINISH TEST, CALCULATE SCORE & PERSIST TO LOCALSTORAGE
+       --------------------------------------------------------------------- */
+    function finishTypingTest(completedFullTime) {
+      stopTimer();
+
+      const elapsedSeconds = completedFullTime
+        ? state.totalSeconds
+        : Math.max(1, state.totalSeconds - state.remainingSeconds);
+      const elapsedMinutes = elapsedSeconds / 60;
+
+      const totalWords = state.completedWords.length;
+      const correctWords = state.completedWords.filter(w => w.isCorrect).length;
+      const wrongWords = totalWords - correctWords;
+
+      const grossWpm = Math.max(0, Math.round(totalWords / elapsedMinutes));
+      const netWpm = Math.max(0, Math.round(correctWords / elapsedMinutes));
+      const accuracy = totalWords > 0 ? Math.round((correctWords / totalWords) * 100) : 100;
+
+      const minsTaken = Math.floor(elapsedSeconds / 60);
+      const secsTaken = elapsedSeconds % 60;
+      const timeTakenStr = `${String(minsTaken).padStart(2, '0')}:${String(secsTaken).padStart(2, '0')}`;
+
+      const lessons = LESSONS_DB[state.language];
+      const lesson = lessons[state.selectedLessonIndex] || lessons[0];
+
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yy = String(now.getFullYear()).slice(-2);
+      const yyyy = now.getFullYear();
+
+      const shortCode = lesson.title.replace(/^\d+\.\s*/, '').slice(0, 3).toUpperCase();
+      const previewSnippet = lesson.text.slice(0, 22) + '.....';
+      const summaryLine = `${netWpm}-${wrongWords} ${dd}-${mm}-${yy} (${shortCode}) ${previewSnippet}`;
+
+      const resultObj = {
+        summaryLine,
+        lessonTitle: lesson.title,
+        language: state.language === 'english' ? 'English' : 'Hindi',
+        dateStr: `${dd}-${mm}-${yyyy}`,
+        durationMin: state.durationMinutes,
+        netWpm,
+        grossWpm,
+        accuracy,
+        totalWords,
+        correctWords,
+        wrongWords,
+        keystrokes: state.keystrokes,
+        backspaces: state.backspaces,
+        timeTaken: timeTakenStr
+      };
+
+      state.lastResult = resultObj;
+      savedResults.unshift(resultObj);
+      if (savedResults.length > 30) savedResults.pop();
+      state.selectedHistoryIndex = 0;
+      localStorage.setItem('sonma_typing_results', JSON.stringify(savedResults));
+
+      populateResultModal(resultObj);
+      openModal('resultModal');
+    }
+
+    function populateResultModal(res) {
+      document.getElementById('resLessonName').textContent = `${res.language} — ${res.lessonTitle}`;
+      document.getElementById('resDateMeta').textContent = `Date: ${res.dateStr} | Duration: ${res.durationMin} min.`;
+      document.getElementById('resNetWpm').textContent = res.netWpm;
+      document.getElementById('resGrossWpm').textContent = res.grossWpm;
+      document.getElementById('resAccuracy').textContent = `${res.accuracy}%`;
+      document.getElementById('resTotalWords').textContent = res.totalWords;
+      document.getElementById('resCorrectWords').textContent = res.correctWords;
+      document.getElementById('resWrongWords').textContent = res.wrongWords;
+      document.getElementById('resKeystrokes').textContent = res.keystrokes;
+      document.getElementById('resBackspaces').textContent = res.backspaces;
+      document.getElementById('resTimeTaken').textContent = res.timeTaken;
+    }
+
+    /* ---------------------------------------------------------------------
+       12. MODALS, SETTINGS & GLOBAL KEYBOARD SHORTCUTS
+       --------------------------------------------------------------------- */
+    function openModal(id) {
+      if (id === 'settingsModal') {
+        document.getElementById('settingHindiLayout').value = state.settings.hindiLayout;
+        document.getElementById('settingBackspace').value = state.settings.backspaceMode;
+        document.getElementById('settingFontSize').value = String(state.settings.fontSize);
+        document.getElementById('settingTheme').value = state.settings.theme;
+        document.getElementById('settingSound').checked = state.settings.soundEnabled;
+        document.getElementById('settingHighlightError').checked = state.settings.highlightError;
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (state.screen === 'test' && !state.isPaused) {
+        focusTypingInput();
+      }
+    }
+
+    function saveSettings() {
+      state.settings.hindiLayout = document.getElementById('settingHindiLayout').value;
+      state.settings.backspaceMode = document.getElementById('settingBackspace').value;
+      state.settings.fontSize = parseInt(document.getElementById('settingFontSize').value, 10) || 21;
+      state.settings.theme = document.getElementById('settingTheme').value;
+      state.settings.soundEnabled = document.getElementById('settingSound').checked;
+      state.settings.highlightError = document.getElementById('settingHighlightError').checked;
+
+      localStorage.setItem('sonma_typing_settings', JSON.stringify(state.settings));
+      applyTheme(state.settings.theme);
+      updateWindowTitle();
+      if (state.screen === 'test') renderTypingScreen();
+      closeModal('settingsModal');
+      showToast('Settings saved successfully!');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._tid);
+      toast._tid = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    // Global Keyboard Listeners ("Press Enter Key to go Next" on Welcome Screen, Escape to Pause)
+    document.addEventListener('keydown', (e) => {
+      const anyModalOpen = !document.getElementById('settingsModal').classList.contains('hidden') ||
+                           !document.getElementById('customTextModal').classList.contains('hidden') ||
+                           !document.getElementById('resultModal').classList.contains('hidden') ||
+                           !document.getElementById('helpModal').classList.contains('hidden');
+
+      if (anyModalOpen) {
+        if (e.key === 'Escape') {
+          closeModal('settingsModal');
+          closeModal('customTextModal');
+          closeModal('resultModal');
+          closeModal('helpModal');
+        }
+        return;
+      }
+
+      if (state.screen === 'welcome' && e.key === 'Enter') {
+        e.preventDefault();
+        navigateTo('setup');
+      } else if (state.screen === 'test' && e.key === 'Escape') {
+        e.preventDefault();
+        togglePauseTest();
+      }
+    });
+
+    // Initialize Theme & Screen on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.settings.theme);
+      navigateTo('welcome');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ऑफलाइन फोटो से PDF</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#64748b;--accent:#2563eb;--line:#dbe3ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,#1d4ed8,#6d28d9);color:white;padding:28px 18px;text-align:center}header h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px)}header p{margin:0;color:#e0e7ff}
+main{max-width:980px;margin:24px auto;padding:0 16px}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 6px 20px #17203308}
+h2{font-size:20px;margin:0 0 16px}.drop{border:2px dashed #93a9cc;border-radius:14px;padding:28px;text-align:center;background:#f8fbff}.drop strong{display:block;font-size:18px;margin-bottom:6px}.drop input{margin-top:14px;max-width:100%}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field label{display:block;font-weight:650;margin-bottom:6px}.field select,.field input[type=number],.field input[type=text]{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white;font:inherit}
+.check{display:flex;gap:10px;align-items:center;margin-top:10px}.check label{font-weight:500}
+button{border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:white}.secondary{background:#e8eef9;color:#1e3a8a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.status{margin-top:14px;color:var(--muted);min-height:24px}.preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin-top:16px}.thumb{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;text-align:center;overflow:hidden}.thumb img{width:100%;height:115px;object-fit:contain}.thumb small{display:block;overflow-wrap:anywhere;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}footer{text-align:center;padding:18px;color:var(--muted);font-size:13px}
+@media(max-width:600px){.panel{padding:16px}.drop{padding:20px}}
+</style>
+</head>
+<body>
+<header><h1>📷 फोटो से PDF कन्वर्टर</h1><p>पूरी तरह ऑफलाइन • फोटो आपके डिवाइस से बाहर नहीं जाती</p></header>
+<main>
+<section class="panel">
+<h2>1. फोटो चुनें</h2>
+<div class="drop"><strong>अपनी एक या कई फोटो अपलोड करें</strong><span>JPG, PNG, WEBP और अन्य ब्राउज़र-सपोर्टेड इमेज</span><br><input id="files" type="file" accept="image/*" multiple></div>
+<div id="preview" class="preview"></div><div id="fileStatus" class="status">अभी कोई फोटो नहीं चुनी गई।</div>
+</section>
+<section class="panel">
+<h2>2. PDF सेटिंग्स</h2>
+<div class="controls">
+<div class="field"><label for="paper">PDF पेज / डाइमेंशन</label><select id="paper"><option value="a4">A4 (210 × 297 mm)</option><option value="letter">Letter (216 × 279 mm)</option><option value="legal">Legal (216 × 356 mm)</option><option value="a5">A5 (148 × 210 mm)</option><option value="fit">फोटो के अनुपात के अनुसार पेज</option><option value="custom">कस्टम पेज (mm)</option></select></div>
+<div class="field"><label for="orientation">पेज दिशा</label><select id="orientation"><option value="auto">ऑटो (फोटो के अनुसार)</option><option value="portrait">पोर्ट्रेट</option><option value="landscape">लैंडस्केप</option></select></div>
+<div class="field"><label for="quality">इमेज क्वालिटी / कम्प्रेशन</label><select id="quality"><option value="0.95">बहुत अच्छी — कम कम्प्रेशन (95%)</option><option value="0.85">अच्छी — संतुलित (85%)</option><option value="0.70" selected>मध्यम — छोटा PDF (70%)</option><option value="0.50">कम — ज्यादा कम्प्रेशन (50%)</option><option value="0.30">बहुत कम — सबसे छोटा (30%)</option></select></div>
+<div class="field"><label for="dpi">रिज़ॉल्यूशन (DPI)</label><select id="dpi"><option value="150">150 DPI — सामान्य दस्तावेज़</option><option value="120">120 DPI — छोटा PDF</option><option value="96" selected>96 DPI — वेब / हल्का PDF</option><option value="200">200 DPI — बेहतर प्रिंट</option><option value="300">300 DPI — उच्च गुणवत्ता</option></select></div>
+<div class="field"><label for="margin">मार्जिन</label><select id="margin"><option value="0">बिना मार्जिन</option><option value="5" selected>5 mm</option><option value="10">10 mm</option><option value="15">15 mm</option></select></div>
+<div class="field"><label for="fitmode">फोटो फिट करना</label><select id="fitmode"><option value="contain">पूरा फोटो दिखाएँ (फ्रेम में फिट)</option><option value="fill">पेज भरें (किनारे कट सकते हैं)</option></select></div>
+<div class="field"><label for="customW">कस्टम चौड़ाई (mm)</label><input id="customW" type="number" min="20" max="1000" value="210"></div>
+<div class="field"><label for="customH">कस्टम ऊँचाई (mm)</label><input id="customH" type="number" min="20" max="1000" value="297"></div>
+</div>
+<p class="note">क्वालिटी JPEG कम्प्रेशन को नियंत्रित करती है। DPI इमेज का PDF में आकार/पिक्सेल रिज़ॉल्यूशन तय करता है। कम DPI और कम क्वालिटी से फाइल छोटी होती है, लेकिन टेक्स्ट/फोटो धुंधले हो सकते हैं।</p>
+<div class="actions"><button id="convert" class="primary">PDF बनाएं और डाउनलोड करें</button><button id="clear" class="secondary">फोटो हटाएँ</button></div>
+<div id="status" class="status"></div>
+</section>
+<section class="panel">
+<h2>ऑफलाइन उपयोग</h2>
+<p>इस HTML फाइल को अपने कंप्यूटर में सेव करके Chrome, Firefox या Edge में खोलें। इंटरनेट या किसी सर्वर की जरूरत नहीं है। आपकी चुनी हुई तस्वीरें ब्राउज़र में ही प्रोसेस होती हैं।</p>
+<p class="note">PDF में हर फोटो एक अलग पेज पर आती है। कन्वर्ज़न से पहले ओरिजिनल फोटो की कॉपी सुरक्षित रखें।</p>
+</section>
+</main><footer>Offline Photo → PDF • आपके ब्राउज़र में स्थानीय रूप से काम करता है</footer>
+<script>
+const fileInput=document.getElementById('files'), preview=document.getElementById('preview'), fileStatus=document.getElementById('fileStatus'), status=document.getElementById('status');
+let files=[];
+fileInput.addEventListener('change',()=>{files=Array.from(fileInput.files||[]);renderPreview();});
+function renderPreview(){preview.innerHTML='';files.forEach((f,i)=>{let d=document.createElement('div');d.className='thumb';let img=document.createElement('img');img.src=URL.createObjectURL(f);let s=document.createElement('small');s.textContent=(i+1)+'. '+f.name;d.append(img,s);preview.append(d)});fileStatus.textContent=files.length?files.length+' फोटो चुनी गईं।':'अभी कोई फोटो नहीं चुनी गई।';}
+document.getElementById('clear').onclick=()=>{files=[];fileInput.value='';preview.innerHTML='';fileStatus.textContent='फोटो हटा दी गईं।';status.textContent='';};
+function loadImage(file){return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error(file.name+' इमेज खुल नहीं सकी'))};img.src=url;});}
+function pageSize(key, img, orient){let w,h;switch(key){case'a4':w=210;h=297;break;case'letter':w=215.9;h=279.4;break;case'legal':w=215.9;h=355.6;break;case'a5':w=148;h=210;break;case'custom':w=Number(document.getElementById('customW').value)||210;h=Number(document.getElementById('customH').value)||297;break;default:w=img.width*25.4/Number(document.getElementById('dpi').value);h=img.height*25.4/Number(document.getElementById('dpi').value);}
+if(orient==='landscape'||(orient==='auto'&&img.width>img.height)){if(h>w)[w,h]=[h,w]}else if(orient==='portrait'&&w>h)[w,h]=[h,w];return [w,h];}
+function canvasJpeg(img,maxPx,quality){let scale=Math.min(1,maxPx/Math.max(img.width,img.height));let c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return {data:c.toDataURL('image/jpeg',quality),w:c.width,h:c.height};}
+function dataBytes(data){let b=atob(data.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function buildPdf(pages){let objects=[], add=o=>{objects.push(o);return objects.length};let catalog=add(''),pagesObj=add(''),kids=[];
+for(let p of pages){let imgObj=add(''),contentObj=add(''),pageObj=add('');
+let jpeg=p.jpeg;objects[imgObj-1]=`<< /Type /XObject /Subtype /Image /Width ${jpeg.w} /Height ${jpeg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.bytes.length} >>\nstream\n${String.fromCharCode(...jpeg.bytes)}\nendstream`;
+let x=p.x,y=p.y,w=p.w,h=p.h;let content=`q\n${w.toFixed(3)} 0 0 ${h.toFixed(3)} ${x.toFixed(3)} ${y.toFixed(3)} cm\n/Im0 Do\nQ`;objects[contentObj-1]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+objects[pageObj-1]=`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${p.pw.toFixed(3)} ${p.ph.toFixed(3)}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contentObj} 0 R >>`;kids.push(`${pageObj} 0 R`);}
+objects[catalog-1]=`<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;objects[pagesObj-1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+let out='%PDF-1.4\n%âãÏÓ\n',offsets=[0];for(let i=0;i<objects.length;i++){offsets.push(out.length);out+=`${i+1} 0 obj\n${objects[i]}\nendobj\n`;}let xref=out.length;out+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;for(let i=1;i<offsets.length;i++)out+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';out+=`trailer\n<< /Size ${objects.length+1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF`;return new Blob([out],{type:'application/pdf'});}
+document.getElementById('convert').onclick=async()=>{if(!files.length){status.textContent='पहले फोटो चुनें।';return;}let btn=document.getElementById('convert');btn.disabled=true;status.textContent='PDF बनाया जा रहा है…';try{let pages=[],quality=Number(document.getElementById('quality').value),dpi=Number(document.getElementById('dpi').value),paper=document.getElementById('paper').value,orient=document.getElementById('orientation').value,margin=Number(document.getElementById('margin').value),fit=document.getElementById('fitmode').value;
+for(let i=0;i<files.length;i++){status.textContent=`फोटो ${i+1}/${files.length} प्रोसेस हो रही है…`;let img=await loadImage(files[i]),[pw,ph]=pageSize(paper,img,orient),pxPerMm=dpi/25.4,maxPx=Math.max(pw,ph)*pxPerMm,jpeg=canvasJpeg(img,maxPx,quality),bytes=dataBytes(jpeg.data);let areaW=pw-2*margin,areaH=ph-2*margin,ratio=fit==='fill'?Math.max(areaW/jpeg.w,areaH/jpeg.h):Math.min(areaW/jpeg.w,areaH/jpeg.h),w=jpeg.w*ratio,h=jpeg.h*ratio,x=(pw-w)/2,y=(ph-h)/2;pages.push({jpeg:{w:jpeg.w,h:jpeg.h,bytes},pw:pw*2.8346457,ph:ph*2.8346457,x:x*2.8346457,y:y*2.8346457,w:w*2.8346457,h:h*2.8346457});}
+let blob=buildPdf(pages),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='photos-converted.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status.textContent=`PDF तैयार है। ${files.length} पेज • अनुमानित फाइल आकार ${(blob.size/1024/1024).toFixed(2)} MB`; }catch(e){status.textContent='त्रुटि: '+e.message;}finally{btn.disabled=false;}};
+</script>
+</body></html>
